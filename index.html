@@ -318,6 +318,24 @@ select,input,button{border-radius:3px;min-height:38px}
 #vvr{background:var(--surface)!important;border-color:var(--accent)!important;color:var(--accent)!important}
 #ld{text-align:center;padding:30vh 16px;color:var(--accent);font-size:1.2rem}
 </style>
+<style>
+#ft{display:none}
+body.home #ft{display:block;background:#0e3f4a;color:#e4eeec;text-align:center;padding:28px 16px 84px;font-size:.95rem}
+@media(min-width:900px){
+header{display:flex;flex-wrap:nowrap;padding:8px max(24px,calc(50% - 560px));border-bottom:1px solid var(--line);box-shadow:0 1px 8px #0001}
+header h1{flex:0 0 auto!important;margin:0 auto 0 0}
+body.home #out{max-width:none;padding:0 0 40px}
+body.home .homebox{max-width:none!important;padding:0!important;margin:0!important}
+body.home .homebox>h2{margin:0;padding:64px 16px 0;font:4rem/1.5 "Tiro Devanagari Sanskrit",serif;background:#14606e;color:#fff;text-align:center}
+body.home:is(:not([data-v]),[data-v=""]) .lead{display:block!important;margin:0;padding:4px 16px 56px;background:#14606e;color:#e4f2f2;text-align:center;font-size:1.1rem}
+body.home .gsopen{display:block;width:min(680px,90%)!important;margin:-30px auto 24px!important;padding:16px 24px!important;box-shadow:0 8px 24px #0003}
+body.home .homebox>:not(h2,.lead,.gsopen,.vcards,.vgrp){max-width:680px;margin-left:auto;margin-right:auto}
+body.home:is(:not([data-v]),[data-v=""]) .vcards{display:grid!important;grid-template-columns:repeat(3,1fr);gap:20px!important;max-width:1120px!important;margin:32px auto!important;padding:0 24px}
+body.home .vcard{text-align:left!important;padding:22px 24px!important;border-top:4px solid var(--accent)!important;font-size:1.6rem}
+body.home .vcard small{display:block!important;font-size:1rem;color:var(--muted)}
+body.home .vcard:hover{background:var(--surface);border-color:var(--accent)!important;box-shadow:0 8px 20px #0002}
+}
+</style>
 </head>
 <body class="home">
 <header>
@@ -405,6 +423,7 @@ select,input,button{border-radius:3px;min-height:38px}
   <section class="sec"><h3>अथर्ववेदः · Atharvaveda · 29</h3><div class="chips"><button class="chip" data-uw="prashna">प्रश्नोपनिषत्</button><button class="chip" data-uw="mundaka">मुण्डकोपनिषद्</button><button class="chip" data-uw="mandukya">माण्डूक्योपनिषत्</button><button class="chip" data-uw="atharvashiras">अथर्वशिरउपनिषद्</button><button class="chip" data-uw="atharvashikha">अथर्वशिखउपनिषद्</button><button class="chip" data-uw="brihajjabala">बृहज्जाबालोपनिषत्</button><button class="chip" data-uw="nrisimha-tapani">नृसिंहतापन्युपनिषत्</button><button class="chip" data-uw="narada-parivrajaka">नारदपरिव्राजकोपनिषत्</button><button class="chip" data-uw="sita">सीतोपनिषत्</button><button class="chip" data-uw="sharabha">शरभोपनिषत्</button><button class="chip" data-uw="tripadvibhuti-mahanarayana">त्रिपाद्विभूतिमहानारायणोपनिषत्</button><button class="chip" data-uw="rama-rahasya">रामरहस्योपनिषत्</button><button class="chip" data-uw="rama-tapani">रामतापिन्युपनिषत्</button><button class="chip" data-uw="shandilya">शाण्डिल्योपनिषत्</button><button class="chip" data-uw="paramahamsa-parivrajaka">परमहंसपरिव्राजकोपनिषत्</button><button class="chip" data-uw="annapurna">अन्नपूर्णोपनिषत्</button><button class="chip" data-uw="pashupatabrahma">पाशुपतब्रह्मोपनिषत्</button><button class="chip" data-uw="parabrahma">परब्रह्मोपनिषत्</button><button class="chip" data-uw="tripura-tapini">त्रिपुरातापिन्युपनिषत्</button><button class="chip" data-uw="devi">देव्युपनिषत्</button><button class="chip" data-uw="bhavana">भावोपनिषत्</button><button class="chip" data-uw="bhasma-jabala">भस्मजाबालोपनिषत्</button><button class="chip" data-uw="ganapati">गणपत्यथर्वशीर्षोपनिषत्</button><button class="chip" data-uw="mahavakya">महावाक्योपनिषत्</button><button class="chip" data-uw="gopala-tapani">गोपालतापिन्युपनिषत्</button><button class="chip" data-uw="krishna">कृष्णोपनिषत्</button><button class="chip" data-uw="hayagriva">हयग्रीवोपनिषत्</button><button class="chip" data-uw="dattatreya">दत्तात्रेयोपनिषत्</button><button class="chip" data-uw="garuda">गरुडोपनिषत्</button></div></section>
   </div>
   </div></main>
+<footer id="ft">श्रुतिधारा · वेदाः उपनिषदश्च<br>The four Vedas and Upanishads in Devanagari</footer>
 <script type="text/plain" data-app>(function(){function f(){var m=/^(#[\w-]+?)--(\d+)$/.exec(location.hash);if(m){window.vvGo=+m[2];history.replaceState(null,'',m[1])}}f();addEventListener('popstate',f);addEventListener('hashchange',f)})()</script>
 <script type="text/plain" data-app>
 /* A=[[ashtaka,adhyaya,[varga:[[mandala,sukta,mantra,samhita,padapatha]...]...]]...]  */
