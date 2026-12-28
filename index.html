@@ -1462,22 +1462,7 @@ var t=[].map.call(h.childNodes,function(n){return n.textContent}).join(' · '),l
 p.append(sv,document.createElement('br'),el('b','Jump to a reference'),document.createElement('br'),sel,q,el('button','Go',go),document.createElement('br'),el('b','Bookmarks'),ul.children.length?ul:el('div','None yet. Tap ☆ Save this page.'))}
 document.getElementById('vvb').onclick=function(){p.hidden=!p.hidden;if(!p.hidden)panel()};
 new MutationObserver(deco).observe(o,{childList:true,subtree:true});deco()})()</script>
-<style>#vvr{position:fixed;right:64px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:8px 12px;border-radius:20px;border:1px solid #a4471c;background:#fff;color:#a4471c}</style>
-<button id="vvr" type="button"></button>
-<script type="text/plain" data-app>(function(){
-var o=document.getElementById('out'),b=document.getElementById('vvr'),on=false;try{on=localStorage.getItem('rv-iast')==='1'}catch(e){}
-function map(a,c){var m={},v=c.split(' ');a.split(' ').forEach(function(k,i){m[k]=v[i]});return m}
-var C=map('क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह ळ','k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v ś ṣ s h ḻ'),
-V=map('अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ','a ā i ī u ū ṛ ṝ ḷ e ai o au'),
-M=map('ा ि ी ु ू ृ ॄ ॢ े ै ो ौ','ā i ī u ū ṛ ṝ ḷ e ai o au'),
-X=map('ं ः ँ ऽ । ॥ ॐ ꣳ ० १ २ ३ ४ ५ ६ ७ ८ ९','ṃ ḥ m̐ ’ | || oṃ m̐ 0 1 2 3 4 5 6 7 8 9');
-function tr(s){var r='';for(var i=0;i<s.length;i++){var c=s[i];if(C[c]){r+=C[c];var n=s[i+1]==='़'?s[i+2]:s[i+1];if(!M[n]&&n!=='्')r+='a'}else if(c!=='्'&&c!=='़')r+=V[c]||M[c]||X[c]||c}return r}
-function run(){b.textContent=on?'देव':'IAST';b.setAttribute('aria-label',on?'Show Devanagari':'Show Roman transliteration');
-o.querySelectorAll('.mantra').forEach(function(m){var w=document.createTreeWalker(m,4),n;while(n=w.nextNode()){if(n.parentNode.closest('.vvt'))continue;
-if(on){if(n._d==null){n._d=n.data;n.data=tr(n.data)}}else if(n._d!=null){n.data=n._d;n._d=null}}})}
-b.onclick=function(){on=!on;try{localStorage.setItem('rv-iast',on?'1':'0')}catch(e){}run()};
-new MutationObserver(run).observe(o,{childList:true,subtree:true});run();
-})()</script>
+
 <script type="text/plain" data-app>(function(){
 var o=document.getElementById('out'),lock=null,busy=false,t;
 function wake(){if(busy||(lock&&!lock.released)||document.visibilityState!=='visible'||!navigator.wakeLock)return;busy=true;navigator.wakeLock.request('screen').then(function(l){lock=l;busy=false},function(){busy=false})}
