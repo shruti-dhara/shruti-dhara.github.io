@@ -545,7 +545,7 @@ const nq=t=>strip(t).replace(/\s+/g,' ').trim();
 async function loadSay(){
   if(SAY)return SAY;
   if(!document.body.classList.contains('gs'))out.innerHTML='<div class="note">संहिताभाष्यम् आनीयते…</div>';
-  const bin=Uint8Array.from(atob($('say').textContent),c=>c.charCodeAt(0));
+  const bin=Uint8Array.from(atob((await window.need('say')).textContent),c=>c.charCodeAt(0));
   const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
   SAY=JSON.parse(await new Response(st).text());
   Object.keys(SAY).map(Number).sort((a,b)=>a-b).forEach(m=>Object.keys(SAY[m]).map(Number).sort((a,b)=>a-b).forEach(s=>SL.push([m,s])));
@@ -788,7 +788,7 @@ let KRD=null,KRIDX=null;const VOFF=[];{let o=0;A.forEach(x=>{VOFF.push(o);o+=x[2
 async function loadKr(){
   if(KRD)return KRD;
   if(!document.body.classList.contains('gs'))out.innerHTML='<div class="note">क्रमपाठः आनीयते…</div>';
-  try{const bin=Uint8Array.from(atob($('kr').textContent),c=>c.charCodeAt(0));
+  try{const bin=Uint8Array.from(atob((await window.need('kr')).textContent),c=>c.charCodeAt(0));
     const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
     KRD=JSON.parse(await new Response(st).text())}
   catch(err){if(document.body.classList.contains('gs'))throw err;out.innerHTML='<div class="note">Could not load the Kramapatha in this browser ('+esc(String(err))+').</div>';throw err}
@@ -1490,6 +1490,6 @@ addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(keep,300)},{pa
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.cont');if(a)back(a.getAttribute('href'))},true);
 if(page()&&window.vvGo==null)back(page())})()</script>
 <div id="ld" role="status" hidden></div>
-<script src="loader.js"></script>
+<script src="stubs.js"></script><script src="loader.js"></script>
 </body>
 </html>
