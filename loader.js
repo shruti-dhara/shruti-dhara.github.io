@@ -34,3 +34,4 @@ document.addEventListener('click',hit,true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')hit(ev)},true);
 if(want==='all')key=['gsopen',0];if(want)load(want);else if(location.hash.length>1)load()})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+(function(){var f=document.getElementById('ft');if(f)f.insertAdjacentHTML('afterbegin','<p><a href="parayana.html" style="display:inline-block;padding:10px 20px;border:1px solid #fff;border-radius:24px;color:#fff;text-decoration:none">ऋग्वेदपारायणम् · Rigveda Parayana</a></p>')})();
