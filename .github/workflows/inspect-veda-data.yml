@@ -32,7 +32,7 @@ jobs:
                   failures.append(f"{name}: missing")
                   continue
               raw = path.read_text(encoding="utf-8")
-              match = re.search(r's\.textContent=("(?:\\\\.|[^"\\\\])*")\\s*;', raw, re.S)
+              match = re.search(r's\.textContent=("(?:\\.|[^"\\])*")\s*;', raw, re.S)
               if not match:
                   failures.append(f"{name}: textContent wrapper not recognised")
                   continue
@@ -53,12 +53,12 @@ jobs:
                       detail = f"object; keys={list(value)[:20]}"
                   else:
                       detail = type(value).__name__
-                  report.append(f"## {name}\\n- File bytes: {path.stat().st_size}\\n- Payload type: {detail}\\n- Payload UTF-8 bytes: {len(payload.encode('utf-8'))}\\n")
+                  report.append(f"## {name}\n- File bytes: {path.stat().st_size}\n- Payload type: {detail}\n- Payload UTF-8 bytes: {len(payload.encode('utf-8'))}\n")
               except Exception as exc:
                   failures.append(f"{name}: {type(exc).__name__}: {exc}")
           report += ["## Validation failures", ""]
           report += [f"- {x}" for x in failures] if failures else ["None."]
-          pathlib.Path("veda-data-inspection.md").write_text("\\n".join(report), encoding="utf-8")
+          pathlib.Path("veda-data-inspection.md").write_text("\n".join(report), encoding="utf-8")
           if failures:
               raise SystemExit("Inspection failed; see generated report.")
           PY
