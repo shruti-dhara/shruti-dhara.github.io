@@ -1,0 +1,70 @@
+name: Inspect Veda data structure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Inspect data wrappers and payload structure
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, gzip, json, pathlib, re
+          files = [
+              "d-data.js", "d-data1.js", "d-rdc.js", "d-ab.js", "d-up.js",
+              "d-aa.js", "d-sb.js", "d-pr.js", "d-kr.js", "d-say.js",
+              "d-svj.js", "d-avj.js", "d-kvj.js", "d-mdj.js", "d-ppj.js",
+              "d-umz.js", "d-ttz.js"
+          ]
+          report = ["# Shrutikosha data structure inspection", "",
+                    "This report is read-only. No source data or site files are modified.", ""]
+          failures = []
+          for name in files:
+              path = pathlib.Path(name)
+              if not path.exists():
+                  failures.append(f"{name}: missing")
+                  continue
+              raw = path.read_text(encoding="utf-8")
+              match = re.search(r's\\.textContent=("(?:\\\\.|[^"\\\\])*")\\s*;', raw, re.S)
+              if not match:
+                  failures.append(f"{name}: textContent wrapper not recognised")
+                  continue
+              try:
+                  payload = json.loads(match.group(1))
+                  if 's.type="text/plain"' in raw:
+                      payload = gzip.decompress(base64.b64decode(payload)).decode("utf-8")
+                  value = json.loads(payload)
+                  if isinstance(value, list):
+                      detail = f"array; top-level items={len(value)}"
+                      if value:
+                          detail += f"; first item type={type(value[0]).__name__}"
+                          if isinstance(value[0], list):
+                              detail += f"; first item length={len(value[0])}"
+                          elif isinstance(value[0], dict):
+                              detail += f"; first item keys={list(value[0])[:12]}"
+                  elif isinstance(value, dict):
+                      detail = f"object; keys={list(value)[:20]}"
+                  else:
+                      detail = type(value).__name__
+                  report.append(f"## {name}\n- File bytes: {path.stat().st_size}\n- Payload type: {detail}\n- Payload UTF-8 bytes: {len(payload.encode('utf-8'))}\n")
+              except Exception as exc:
+                  failures.append(f"{name}: {type(exc).__name__}: {exc}")
+          report += ["## Validation failures", ""]
+          report += [f"- {x}" for x in failures] if failures else ["None."]
+          pathlib.Path("veda-data-inspection.md").write_text("\n".join(report), encoding="utf-8")
+          if failures:
+              raise SystemExit("Inspection failed; see generated report.")
+          PY
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: veda-data-inspection
+          path: veda-data-inspection.md
+          if-no-files-found: error
