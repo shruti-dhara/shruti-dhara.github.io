@@ -40,3 +40,21 @@ body.home[data-v]:not([data-v=""]) #out{max-width:1040px!important;margin:0 auto
 .vback{margin:0 0 8px}
 @media(max-width:600px){body:not(.home) #out{margin:0;border:0;border-radius:0;padding:16px 14px 96px}}
 @media(min-width:900px){#vvb{left:20px!important;right:auto!important;transform:none!important}}
+
+/* one shared column for header and every page */
+#out,header{box-sizing:border-box}
+body.home .vcard{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+@media(min-width:900px){
+header{padding-left:max(24px,calc(50% - 496px));padding-right:max(24px,calc(50% - 496px))}
+body:not(.home) #out{max-width:992px;margin:24px auto}
+body.home[data-v]:not([data-v=""]) #out{max-width:1040px!important}
+body.home:is(:not([data-v]),[data-v=""]) .vcards{box-sizing:border-box;width:100%;max-width:1040px!important}
+body.home .gsopen{box-sizing:border-box}
+}
+@media(max-width:899px){
+header{padding-left:12px;padding-right:12px;justify-content:center}
+header h1{margin:0;justify-content:center}
+body.home #out{width:100%;max-width:640px;margin:0 auto;padding:16px 14px 96px}
+body.home .vcards{box-sizing:border-box;width:100%;margin-left:0;margin-right:0}
+body.home .vcard{align-items:center}
+}
