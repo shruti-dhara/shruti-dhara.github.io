@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import base64, gzip, json, pathlib, re
+          import base64, gzip, json, pathlib
 
           FILES = [
               "d-data.js", "d-data1.js", "d-rdc.js", "d-ab.js", "d-up.js",
@@ -36,21 +36,20 @@ jobs:
 
           for filename in FILES:
               raw = pathlib.Path(filename).read_text(encoding="utf-8")
-              match = re.search(r's\\.textContent=("(?:\\\\.|[^"\\\\])*")\\s*;', raw, re.S)
-              if not match:
+              prefix = "s.textContent="
+              if prefix not in raw or ";document.currentScript" not in raw:
                   failures.append(f"{filename}: wrapper not recognised")
                   continue
+              quoted = raw.split(prefix, 1)[1].split(";document.currentScript", 1)[0]
               try:
-                  payload = json.loads(match.group(1))
+                  payload = json.loads(quoted)
                   if 's.type="text/plain"' in raw:
                       payload = gzip.decompress(base64.b64decode(payload)).decode("utf-8")
                   original = json.loads(payload)
                   if isinstance(original, list):
-                      entries = list(enumerate(original))
-                      kind = "array"
+                      entries, kind = list(enumerate(original)), "array"
                   elif isinstance(original, dict):
-                      entries = list(original.items())
-                      kind = "object"
+                      entries, kind = list(original.items()), "object"
                   else:
                       failures.append(f"{filename}: unsupported top-level type")
                       continue
@@ -102,7 +101,7 @@ jobs:
               f"- All {len(FILES)} files passed the top-level chunk/reassembly simulation.",
               "- This proves data-structure reconstruction only; it does not yet prove browser behaviour or loader compatibility."
           ]
-          pathlib.Path("veda-splitting-proof.md").write_text("\\n".join(report), encoding="utf-8")
+          pathlib.Path("veda-splitting-proof.md").write_text("\n".join(report), encoding="utf-8")
           if failures:
               raise SystemExit("Splitting proof failed; see report.")
           PY
