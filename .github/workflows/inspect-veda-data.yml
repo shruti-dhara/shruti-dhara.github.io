@@ -32,7 +32,7 @@ jobs:
                   failures.append(f"{name}: missing")
                   continue
               raw = path.read_text(encoding="utf-8")
-              match = re.search(r's\\.textContent=("(?:\\\\.|[^"\\\\])*")\\s*;', raw, re.S)
+              match = re.search(r's\.textContent=("(?:\\.|[^"\\])*")\s*;', raw, re.S)
               if not match:
                   failures.append(f"{name}: textContent wrapper not recognised")
                   continue
