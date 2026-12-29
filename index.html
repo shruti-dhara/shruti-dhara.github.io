@@ -307,6 +307,7 @@ details.inv summary{min-height:32px;font-size:.85rem}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="logo.svg">
 </head>
 <body class="home">
 <header>
@@ -1005,7 +1006,7 @@ $('tc').innerHTML=TTC.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join(''
 async function loadTt(){
   if(TTD)return TTD;
   if(!document.body.classList.contains('gs'))out.innerHTML='<div class="note">तैत्तिरीयशाखा आनीयते…</div>';
-  const bin=Uint8Array.from(atob($('ttz').textContent),c=>c.charCodeAt(0));
+  const bin=Uint8Array.from(atob((await window.need('ttz')).textContent),c=>c.charCodeAt(0));
   const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
   TTD=JSON.parse(await new Response(st).text());
   return TTD}
@@ -1177,7 +1178,7 @@ const UMVN={'Rigveda':'ऋग्वेदः','Samaveda':'सामवेदः'
 async function loadUm(){
   if(UMD)return UMD;
   if(!document.body.classList.contains('gs'))out.innerHTML='<div class="note">उपनिषदः आनीयन्ते…</div>';
-  const bin=Uint8Array.from(atob($('umz').textContent),c=>c.charCodeAt(0));
+  const bin=Uint8Array.from(atob((await window.need('umz')).textContent),c=>c.charCodeAt(0));
   const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
   UMD=JSON.parse(await new Response(st).text());
   UMD.forEach((w,wi)=>{UMS[wi]=UMF.length;w[8].forEach((p,pi)=>UMF.push([wi,pi]))});

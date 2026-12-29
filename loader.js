@@ -1,6 +1,6 @@
 (function(){var box=document.getElementById('ld'),state=0,pick=-1;
 var all=function(){return [].slice.call(document.querySelectorAll('#out *'))};
-var G={rv:'data rdc ab up aa sb pr',sv:'svj',ky:'ttz umz',sy:'kvj mdj umz ttz',av:'avj ppj umz',up:'umz up ttz'};
+var G={rv:'data rdc ab up aa sb pr',sv:'svj',ky:'pr',sy:'kvj mdj',av:'avj ppj',up:'up'};
 var ORDER=['rv','sv','ky','sy','av','up'],ALL='data rdc ab up aa sb kr pr say svj avj kvj mdj ppj umz ttz'.split(' ');
 var want=sessionStorage.getItem('veda'),have=[],key=null,full=true;sessionStorage.removeItem('veda');
 window.need=function(i){var el=document.getElementById(i);if(el)return Promise.resolve(el);
