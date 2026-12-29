@@ -40,12 +40,17 @@ function set(k,v){try{localStorage.setItem('par-'+k,v)}catch(e){}}
 for(var i=1;i<=8;i++){$('as').add(new Option('अष्टकम् '+i,i));$('ad').add(new Option('अध्यायः '+i,i))}
 $('as').value=get('as')||1;$('ad').value=get('ad')||1;$('pt').value=get('pt')||3;
 size=+get('size')||size;document.querySelector('main').style.fontSize=size+'rem';
+var whole;
+function load(a){return fetch('ashtaka'+a+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){
+whole=whole||fetch('d-data.js').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){var i=s.indexOf('s.textContent=')+14,j=s.indexOf(';document.currentScript',i);return JSON.parse(JSON.parse(s.slice(i,j)))});
+whole.catch(function(){whole=null});
+return whole.then(function(A){return A.filter(function(x){return x[0]===a}).map(function(x){return [x[1],x[2]]})})}).then(function(j){return cache[a]=j})}
 function show(){
 var a=+$('as').value,d=+$('ad').value,p=+$('pt').value,t=++turn;
 set('as',a);set('ad',d);set('pt',p);
 $('pv').disabled=a===1&&d===1;$('nx').disabled=a===8&&d===8;
 if(!cache[a])out.textContent='आनीयते…';
-(cache[a]?Promise.resolve(cache[a]):fetch('ashtaka'+a+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return cache[a]=j}))
+(cache[a]?Promise.resolve(cache[a]):load(a))
 .then(function(j){if(t!==turn)return;
 var ad=j.filter(function(x){return x[0]===d})[0];out.textContent='';
 ad[1].forEach(function(varga,v){
