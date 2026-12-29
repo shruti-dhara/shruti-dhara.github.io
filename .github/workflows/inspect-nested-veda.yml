@@ -1,0 +1,81 @@
+name: Inspect nested Veda data boundaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Measure nested JSON sections
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64, gzip, json, pathlib
+
+          FILES = ["d-ab.js", "d-sb.js", "d-say.js", "d-ttz.js"]
+          report = [
+              "# Nested Veda data boundary inspection", "",
+              "Read-only analysis. No source data or site files are changed.",
+              "Sizes below are compact UTF-8 JSON estimates for each immediate child.",
+              "A candidate split must still be validated against the exact consumer code.", ""
+          ]
+          failures = []
+
+          def compact_size(value):
+              return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+          def shape(value):
+              if isinstance(value, dict):
+                  return f"object ({len(value)} keys)"
+              if isinstance(value, list):
+                  return f"array ({len(value)} items)"
+              return type(value).__name__
+
+          for filename in FILES:
+              raw = pathlib.Path(filename).read_text(encoding="utf-8")
+              prefix = "s.textContent="
+              if prefix not in raw or ";document.currentScript" not in raw:
+                  failures.append(f"{filename}: wrapper not recognised")
+                  continue
+              quoted = raw.split(prefix, 1)[1].split(";document.currentScript", 1)[0]
+              try:
+                  payload = json.loads(quoted)
+                  if 's.type="text/plain"' in raw:
+                      payload = gzip.decompress(base64.b64decode(payload)).decode("utf-8")
+                  value = json.loads(payload)
+                  report += [f"## {filename}", f"- Root: {shape(value)}", f"- Total decoded JSON: {len(payload.encode('utf-8')):,} bytes", ""]
+                  if isinstance(value, dict):
+                      children = list(value.items())
+                      for key, child in children:
+                          report.append(f"- Key `{key}`: {shape(child)}; {compact_size(child):,} bytes")
+                          if isinstance(child, (dict, list)):
+                              grandchildren = child.items() if isinstance(child, dict) else enumerate(child)
+                              ranked = sorted(((str(k), compact_size(v), shape(v)) for k, v in grandchildren), key=lambda x: x[1], reverse=True)[:12]
+                              for subkey, size, subshape in ranked:
+                                  report.append(f"  - Child `{subkey}`: {subshape}; {size:,} bytes")
+                  elif isinstance(value, list):
+                      ranked = sorted(((i, compact_size(v), shape(v)) for i, v in enumerate(value)), key=lambda x: x[1], reverse=True)[:20]
+                      for i, size, subshape in ranked:
+                          report.append(f"- Item [{i}]: {subshape}; {size:,} bytes")
+                  report.append("")
+              except Exception as exc:
+                  failures.append(f"{filename}: {type(exc).__name__}: {exc}")
+
+          report += ["## Validation", ""]
+          report += [f"- {x}" for x in failures] if failures else ["- All four selected files decoded successfully."]
+          pathlib.Path("veda-nested-boundaries.md").write_text("\\n".join(report), encoding="utf-8")
+          if failures:
+              raise SystemExit("Nested inspection failed.")
+          PY
+      - name: Upload nested boundary report
+        uses: actions/upload-artifact@v4
+        with:
+          name: veda-nested-boundaries
+          path: veda-nested-boundaries.md
+          if-no-files-found: error
