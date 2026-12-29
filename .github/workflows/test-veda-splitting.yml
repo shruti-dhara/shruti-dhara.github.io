@@ -26,14 +26,11 @@ jobs:
           ]
           TARGET = 450 * 1024
           report = [
-              "# Shrutikosha safe-splitting proof",
-              "",
+              "# Shrutikosha safe-splitting proof", "",
               "Read-only simulation. No repository data, loader, or website files are changed.",
               "Candidate chunks are formed only at top-level array-item or object-entry boundaries.",
-              "Each candidate is reassembled and compared with the original parsed JSON value.",
-              "",
-              f"Target chunk size: {TARGET:,} bytes (serialized JSON; a single large item may exceed it).",
-              ""
+              "Each candidate is reassembled and compared with the original parsed JSON value.", "",
+              f"Target chunk size: {TARGET:,} bytes (serialized JSON; a single large item may exceed it).", ""
           ]
           failures = []
 
@@ -49,7 +46,7 @@ jobs:
                       payload = gzip.decompress(base64.b64decode(payload)).decode("utf-8")
                   original = json.loads(payload)
                   if isinstance(original, list):
-                      entries = [(i, v) for i, v in enumerate(original)]
+                      entries = list(enumerate(original))
                       kind = "array"
                   elif isinstance(original, dict):
                       entries = list(original.items())
@@ -58,16 +55,13 @@ jobs:
                       failures.append(f"{filename}: unsupported top-level type")
                       continue
 
-                  chunks = []
-                  current = []
-                  current_size = 2
+                  chunks, current, current_size = [], [], 2
                   for key, value in entries:
                       entry = [key, value] if kind == "array" else {key: value}
                       size = len(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
                       if current and current_size + size > TARGET:
                           chunks.append(current)
-                          current = []
-                          current_size = 2
+                          current, current_size = [], 2
                       current.append((key, value))
                       current_size += size + 1
                   if current:
@@ -84,17 +78,9 @@ jobs:
                   same = rebuilt == original
                   chunk_sizes = []
                   for chunk in chunks:
-                      if kind == "array":
-                          piece = [value for _, value in chunk]
-                      else:
-                          piece = {key: value for key, value in chunk}
+                      piece = [value for _, value in chunk] if kind == "array" else {key: value for key, value in chunk}
                       chunk_sizes.append(len(json.dumps(piece, ensure_ascii=False, separators=(",", ":")).encode("utf-8")))
-                  if not same:
-                      failures.append(f"{filename}: reconstruction mismatch")
-                  if any(size > TARGET for size in chunk_sizes):
-                      oversized = sum(size > TARGET for size in chunk_sizes)
-                  else:
-                      oversized = 0
+                  oversized = sum(size > TARGET for size in chunk_sizes)
 
                   report += [
                       f"## {filename}",
@@ -103,10 +89,11 @@ jobs:
                       f"- Structure: {kind}; top-level entries: {len(entries):,}",
                       f"- Candidate chunks: {len(chunks):,}",
                       f"- Largest candidate chunk: {max(chunk_sizes, default=0):,} bytes",
-                      f"- Chunks over target (single large item or boundary effect): {oversized}",
-                      f"- Reassembly check: {'PASS' if same else 'FAIL'}",
-                      ""
+                      f"- Chunks over target: {oversized}",
+                      f"- Reassembly check: {'PASS' if same else 'FAIL'}", ""
                   ]
+                  if not same:
+                      failures.append(f"{filename}: reconstruction mismatch")
               except Exception as exc:
                   failures.append(f"{filename}: {type(exc).__name__}: {exc}")
 
