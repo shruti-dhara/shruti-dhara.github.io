@@ -85,3 +85,7 @@ main#out.cols{column-count:1!important;column-rule:0}
 /* quiet text-size and dark-mode controls on the home page */
 body.home #sm,body.home #lg,body.home #th{min-height:28px!important;min-width:28px;padding:2px 6px!important;font-size:.8rem!important;font-weight:400!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;opacity:.7}
 body.home #sm:hover,body.home #lg:hover,body.home #th:hover,body.home #sm:focus-visible,body.home #lg:focus-visible,body.home #th:focus-visible{opacity:1}
+
+/* home header stays on one line */
+body.home header{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
+body.home header h1{flex:0 1 auto!important;margin:0 auto 0 0}
