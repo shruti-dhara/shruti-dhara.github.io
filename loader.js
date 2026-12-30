@@ -11,7 +11,14 @@ return new Promise(function(ok,no){var s=document.createElement('script');s.src=
 s.onload=function(){box.hidden=true;have.push(i);ok(document.getElementById(i))};
 s.onerror=function(){box.hidden=true;s.remove();no(new Error('load failed'))};document.body.appendChild(s)})};
 var TK=['sam','pada','krama','br','kath','ar','ek','suk'],ttKey=null,fullNeed=window.need;
-function part(k){return fetch('d-tt_'+k+'.js').then(function(r){if(!r.ok)throw 0;return r.json()})}
+function get(n){return fetch('d-tt_'+n+'.js').then(function(r){if(!r.ok)throw 0;return r.json()})}
+function part(k){return k==='sam'?get('sam0').catch(function(){return get('sam')}):get(k)}
+function empty(){var D=typeof TTD!=='undefined'&&TTD&&TTD.sam,o={};if(D&&D.l)D.l.forEach(function(l,i){if(!l.length)o[parseInt(D.t[i])]=1});return Object.keys(o)}
+function kandas(ks,then){box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';
+Promise.all(ks.map(function(k){return get('sam'+k)})).then(function(v){v.forEach(function(p){p.forEach(function(x){TTD.sam.l[x[0]]=x[1]})});box.hidden=true;then()}).catch(function(){box.textContent='Could not load the texts. Check your connection and reload.'})}
+function hook(){var show=showTt,find=ttSearch;
+showTt=function(c,i){var a=arguments,D=c==='sam'&&TTD&&TTD.sam;if(D&&D.l){var j=D.l[i]?i:0;if(!D.l[j].length){kandas([parseInt(D.t[j])],function(){show.apply(null,a)});return}}return show.apply(this,a)};
+ttSearch=function(){var ks=ttCat==='sam'?empty():[];if(ks.length){kandas(ks,find);return}return find.apply(this,arguments)}}
 window.need=function(i){var k=ttKey;if(i!=='ttz'||!k||document.getElementById(i))return fullNeed(i);
 return part(k).then(function(v){var o={};TK.forEach(function(x){o[x]={}});o[k]=v;
 return new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}).then(function(b){var u=new Uint8Array(b),s='';for(var j=0;j<u.length;j+=32768)s+=String.fromCharCode.apply(null,u.subarray(j,j+32768));return {textContent:btoa(s)}}).catch(function(){return fullNeed(i)})};
@@ -20,9 +27,9 @@ if(n>=0&&n<8){ttKey=TK[n];keys=[ttKey]}
 else if(ev.target.closest('.gsopen,#gs,#gsall,#vvb')){ttKey=null;keys=TK}
 else{var g=ev.target.closest('#tg');if(g){var x=g.textContent;keys=x.indexOf('क्रम')>=0?['krama']:x.indexOf('पद')>=0?['pada']:x.indexOf('संहिता')>=0?['sam']:[]}}
 if(typeof TTD==='undefined'||!TTD)return;
-var miss=keys.filter(function(k){return TTD[k]&&!Object.keys(TTD[k]).length});if(!miss.length)return;
+var miss=keys.filter(function(k){return TTD[k]&&!Object.keys(TTD[k]).length}),ks=keys===TK?empty():[];if(!miss.length&&!ks.length)return;
 ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';
-Promise.all(miss.map(part)).then(function(v){miss.forEach(function(k,j){TTD[k]=v[j]});box.hidden=true;el.click()}).catch(function(){box.textContent='Could not load the texts. Check your connection and reload.'})}
+Promise.all(miss.map(part)).then(function(v){miss.forEach(function(k,j){TTD[k]=v[j]});var more=keys===TK?empty():[];if(more.length){kandas(more,function(){el.click()});return}box.hidden=true;el.click()}).catch(function(){box.textContent='Could not load the texts. Check your connection and reload.'})}
 document.addEventListener('click',taitt,true);
 function fill(to,from){if(to.length===5&&typeof to[3]==='string'){to[3]=from[3];to[4]=from[4]}else to.forEach(function(x,i){if(Array.isArray(x))fill(x,from[i])})}
 function rest(){var s=document.createElement('script');s.src='d-data.js';
@@ -38,7 +45,7 @@ s.onerror=function(){bad=true;box.textContent='Could not load the texts. Check y
 document.body.appendChild(s)})}
 function run(){if(!full)have.push('data');Object.keys(window.STUBS).forEach(function(i){if(have.indexOf(i)<0){var s=document.createElement('script');s.type='application/json';s.id=i;s.textContent=window.STUBS[i];document.body.appendChild(s)}});
 document.querySelectorAll('script[data-app]').forEach(function(o){var s=document.createElement('script');s.textContent=o.textContent;document.body.appendChild(s)});
-state=2;box.hidden=true;if(!full)rest();setTimeout(function(){var e=key&&document.querySelectorAll('#out .'+key[0])[key[1]];if(e){e.click();if(saved)setTimeout(function(){var c=document.querySelector('#out .card[data-t="'+saved.t+'"]');if(c)c.click()},300)}},100)}
+hook();state=2;box.hidden=true;if(!full)rest();setTimeout(function(){var e=key&&document.querySelectorAll('#out .'+key[0])[key[1]];if(e){e.click();if(saved)setTimeout(function(){var c=document.querySelector('#out .card[data-t="'+saved.t+'"]');if(c)c.click()},300)}},100)}
 function hit(ev){var g=group(ev.target);
 if(state===2){var tile=ev.target.closest('[data-t]'),miss=tile?lack(tile.dataset.t):[];
 if(miss.length){ev.preventDefault();ev.stopPropagation();sessionStorage.setItem('veda',JSON.stringify({v:document.body.dataset.cur||cur,t:tile.dataset.t,have:have.filter(function(i){return i!=='data1'&&ALL.indexOf(i)>=0}).concat(miss)}));location.hash='';location.reload();return}var need=g?G[g].split(' '):ev.target.closest('.gsopen,#vvb')?ALL:null;
