@@ -39,11 +39,27 @@ function rest(then){if(full){if(then)then();return}if(waiting){if(then)waiting.p
 var s=document.createElement('script');s.src='d-data.js';
 s.onload=function(){var e=document.querySelectorAll('[id="data"]');fill(A,JSON.parse(e[e.length-1].textContent));full=true;box.hidden=true;var w=waiting;waiting=null;w.forEach(function(f){f()})};
 s.onerror=function(){s.remove();var w=waiting;waiting=null;setTimeout(function(){rest();w.forEach(function(f){rest(f)})},5000)};document.body.appendChild(s)}
-function hookRv(){var sh=show;show=function(i){var a=arguments;if(full||AD[i]||!A[i])return sh.apply(this,a);box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';
-fetch('d-rv'+(+i+1)+'.js').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){var n=0;A[i][2].forEach(function(vg){vg.forEach(function(m){m[3]=l[n][0];m[4]=l[n][1];n++})});AD[i]=1;box.hidden=true;sh.apply(null,a)},function(){rest(function(){sh.apply(null,a)})})};
-['showMv','showSay','search','krSearch','saySearch'].forEach(function(n){var f=window[n];if(typeof f==='function')window[n]=function(){var a=arguments;if(full)return f.apply(this,a);rest(function(){f.apply(null,a)})}})}
-document.addEventListener('click',function(ev){if(!lazy||full||state!==2)return;var t=ev.target.closest('[data-t]');
-if((t&&[3,4,10].indexOf(+t.dataset.t)<0&&t.dataset.t<20)||ev.target.closest('.gsopen,#gs,#gsall,#vvb,a[href^="#"]')){ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;rest(function(){el.click()})}},true);
+function J(n){return fetch('d-'+n+'.js').then(function(r){if(!r.ok)throw 0;return r.json()})}
+function copy(m){var e=typeof MAN!=='undefined'&&MAN&&MAN[m[0]+'.'+m[1]+'.'+m[2]];if(e){e[0]=m[3];e[1]=m[4]}}
+function ens(l){return Promise.all(l.map(function(i){if(AD[i])return 0;return J('rv'+(i+1)).then(function(v){var n=0;A[i][2].forEach(function(vg){vg.forEach(function(m){m[3]=v[n][0];m[4]=v[n][1];copy(m);n++})});AD[i]=1})}))}
+var sayPart=false,KD={},SD={},SA=null;
+function adsOf(m,s){if(!SA){SA={};A.forEach(function(x,i){x[2].forEach(function(vg){vg.forEach(function(t){var k=t[0]+'.'+t[1],l=SA[k]||(SA[k]=[]);if(l.indexOf(i)<0)l.push(i)})})})}return SA[m+'.'+s]||[0]}
+function pack(o){return new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(b){var u=new Uint8Array(b),s='';for(var j=0;j<u.length;j+=32768)s+=String.fromCharCode.apply(null,u.subarray(j,j+32768));return {textContent:btoa(s)}})}
+var baseNeed=window.need;
+window.need=function(i){if(i!=='say'||!lazy||full||document.getElementById(i))return baseNeed(i);return J('say0').then(function(o){sayPart=true;return pack(o)}).catch(function(){return baseNeed(i)})};
+function whole(then){rest(function(){A.forEach(function(x){x[2].forEach(function(vg){vg.forEach(copy)})});if(KD.on){KRD=null;KRIDX=null;KD={}}if(!sayPart){then();return}box.hidden=false;
+baseNeed('say').then(function(el){var u=Uint8Array.from(atob(el.textContent),function(c){return c.charCodeAt(0)});return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}).then(function(o){Object.keys(o).forEach(function(m){SAY[m]=o[m]});sayPart=false;box.hidden=true;then()})})}
+function wait(p,then){box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';p.then(function(){box.hidden=true;then()},function(){whole(then)})}
+function hookRv(){var sh=show,ss=showSay;
+show=function(i){var a=arguments,x=this,ten=(0,eval)('T')===10;if(!A[i]||full||(AD[i]&&(!ten||KD[i]||(KRD&&!KD.on))))return sh.apply(x,a);
+var p=[ens([+i])];if(ten&&(!KRD||KD.on))p.push(J('kr'+(+i+1)).then(function(v){var o=0;for(var k=0;k<i;k++)o+=A[k][2].length;KRD=KRD||[];v.forEach(function(t,n){KRD[o+n]=t});KD[i]=KD.on=1}));
+wait(Promise.all(p),function(){sh.apply(x,a)})};
+showSay=function(i){var a=arguments,p=SL[i];if(!p||full)return ss.apply(this,a);var ads=adsOf(p[0],p[1]),f=ads[0];
+if((!sayPart||SD[f])&&ads.every(function(k){return AD[k]}))return ss.apply(this,a);
+wait(Promise.all([ens(ads),!sayPart||SD[f]?0:J('say'+(f+1)).then(function(v){v.forEach(function(t){SAY[t[0]][t[1]]=t[2]});SD[f]=1})]),function(){ss.apply(null,a)})};
+['showMv','search','krSearch','saySearch'].forEach(function(n){var f=window[n];if(typeof f==='function')window[n]=function(){var a=arguments;if(full&&!sayPart&&!KD.on)return f.apply(this,a);whole(function(){f.apply(null,a)})}})}
+document.addEventListener('click',function(ev){if(!lazy||state!==2||(full&&!sayPart&&!KD.on))return;var t=ev.target.closest('[data-t]');
+if((t&&[3,4,5,10].indexOf(+t.dataset.t)<0&&t.dataset.t<20)||ev.target.closest('.gsopen,#gs,#gsall,#vvb,a[href^="#"]')){ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;whole(function(){el.click()})}},true);
 ['click','change','keydown'].forEach(function(t){document.addEventListener(t,function(ev){if(ev.isTrusted&&state===2&&!full&&!lazy){ev.preventDefault();ev.stopPropagation();box.hidden=false;box.textContent='शेषमण्डलानि आनीयन्ते…'}},true)});
 function group(t){var c=t.closest&&t.closest('.vcard');return c?ORDER[[].indexOf.call(document.querySelectorAll('#out .vcard'),c)]:null}
 function load(g){if(state)return;cur=g||cur;if(g&&G[g])key=['vcard',ORDER.indexOf(g)];if(state)return;state=1;box.hidden=false;have=saved?saved.have:g&&G[g]?G[g].split(' '):ALL.slice();var d=have.indexOf('data');if(saved&&d>=0){full=false;lazy=true;have[d]='data0'}var n=0,bad=false;
