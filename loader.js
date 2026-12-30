@@ -34,20 +34,27 @@ ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;box.hidden=fa
 Promise.all(miss.map(part)).then(function(v){miss.forEach(function(k,j){TTD[k]=v[j]});var more=keys===TK?emptyAll():[];if(more.length){kandas(more,function(){el.click()});return}box.hidden=true;el.click()}).catch(function(){box.textContent='Could not load the texts. Check your connection and reload.'})}
 document.addEventListener('click',taitt,true);
 function fill(to,from){if(to.length===5&&typeof to[3]==='string'){to[3]=from[3];to[4]=from[4]}else to.forEach(function(x,i){if(Array.isArray(x))fill(x,from[i])})}
-function rest(){var s=document.createElement('script');s.src='d-data.js';
-s.onload=function(){var e=document.querySelectorAll('[id="data"]');fill(A,JSON.parse(e[e.length-1].textContent));full=true;box.hidden=true};
-s.onerror=function(){s.remove();setTimeout(rest,5000)};document.body.appendChild(s)}
-['click','change','keydown'].forEach(function(t){document.addEventListener(t,function(ev){if(ev.isTrusted&&state===2&&!full){ev.preventDefault();ev.stopPropagation();box.hidden=false;box.textContent='शेषमण्डलानि आनीयन्ते…'}},true)});
+var lazy=false,AD={},waiting=null;
+function rest(then){if(full){if(then)then();return}if(waiting){if(then)waiting.push(then);return}waiting=then?[then]:[];if(then){box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…'}
+var s=document.createElement('script');s.src='d-data.js';
+s.onload=function(){var e=document.querySelectorAll('[id="data"]');fill(A,JSON.parse(e[e.length-1].textContent));full=true;box.hidden=true;var w=waiting;waiting=null;w.forEach(function(f){f()})};
+s.onerror=function(){s.remove();var w=waiting;waiting=null;setTimeout(function(){rest();w.forEach(function(f){rest(f)})},5000)};document.body.appendChild(s)}
+function hookRv(){var sh=show;show=function(i){var a=arguments;if(full||AD[i]||!A[i])return sh.apply(this,a);box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';
+fetch('d-rv'+(+i+1)+'.js').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){var n=0;A[i][2].forEach(function(vg){vg.forEach(function(m){m[3]=l[n][0];m[4]=l[n][1];n++})});AD[i]=1;box.hidden=true;sh.apply(null,a)},function(){rest(function(){sh.apply(null,a)})})};
+['showMv','showSay','search','krSearch','saySearch'].forEach(function(n){var f=window[n];if(typeof f==='function')window[n]=function(){var a=arguments;if(full)return f.apply(this,a);rest(function(){f.apply(null,a)})}})}
+document.addEventListener('click',function(ev){if(!lazy||full||state!==2)return;var t=ev.target.closest('[data-t]');
+if((t&&[3,4,10].indexOf(+t.dataset.t)<0&&t.dataset.t<20)||ev.target.closest('.gsopen,#gs,#gsall,#vvb,a[href^="#"]')){ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;rest(function(){el.click()})}},true);
+['click','change','keydown'].forEach(function(t){document.addEventListener(t,function(ev){if(ev.isTrusted&&state===2&&!full&&!lazy){ev.preventDefault();ev.stopPropagation();box.hidden=false;box.textContent='शेषमण्डलानि आनीयन्ते…'}},true)});
 function group(t){var c=t.closest&&t.closest('.vcard');return c?ORDER[[].indexOf.call(document.querySelectorAll('#out .vcard'),c)]:null}
-function load(g){if(state)return;cur=g||cur;if(g&&G[g])key=['vcard',ORDER.indexOf(g)];if(state)return;state=1;box.hidden=false;have=saved?saved.have:g&&G[g]?G[g].split(' '):ALL.slice();var d=have.indexOf('data');if(saved&&d>=0){full=false;have[d]='data1'}var n=0,bad=false;
+function load(g){if(state)return;cur=g||cur;if(g&&G[g])key=['vcard',ORDER.indexOf(g)];if(state)return;state=1;box.hidden=false;have=saved?saved.have:g&&G[g]?G[g].split(' '):ALL.slice();var d=have.indexOf('data');if(saved&&d>=0){full=false;lazy=true;have[d]='data0'}var n=0,bad=false;
 var msg=function(){box.textContent='ग्रन्थाः आनीयन्ते… '+n+'/'+have.length};msg();
 have.forEach(function(i){var s=document.createElement('script');s.src='d-'+i+'.js';s.async=false;
 s.onload=function(){n++;msg();if(n===have.length&&!bad)run()};
-s.onerror=function(){bad=true;box.textContent='Could not load the texts. Check your connection and reload.'};
+s.onerror=function(){if(i==='data0'){lazy=false;have[d]='data1';s.src='d-data1.js';var t=document.createElement('script');t.src=s.src;t.async=false;t.onload=s.onload;document.body.appendChild(t);return}bad=true;box.textContent='Could not load the texts. Check your connection and reload.'};
 document.body.appendChild(s)})}
 function run(){if(!full)have.push('data');Object.keys(window.STUBS).forEach(function(i){if(have.indexOf(i)<0){var s=document.createElement('script');s.type='application/json';s.id=i;s.textContent=window.STUBS[i];document.body.appendChild(s)}});
 document.querySelectorAll('script[data-app]').forEach(function(o){var s=document.createElement('script');s.textContent=o.textContent;document.body.appendChild(s)});
-hook();state=2;box.hidden=true;if(!full)rest();setTimeout(function(){var e=key&&document.querySelectorAll('#out .'+key[0])[key[1]];if(e){e.click();if(saved)setTimeout(function(){var c=document.querySelector('#out .card[data-t="'+saved.t+'"]');if(c)c.click()},300)}},100)}
+hook();state=2;box.hidden=true;if(lazy)hookRv();else if(!full)rest();setTimeout(function(){var e=key&&document.querySelectorAll('#out .'+key[0])[key[1]];if(e){e.click();if(saved)setTimeout(function(){var c=document.querySelector('#out .card[data-t="'+saved.t+'"]');if(c)c.click()},300)}},100)}
 function hit(ev){var g=group(ev.target);
 if(state===2){var tile=ev.target.closest('[data-t]'),miss=tile?lack(tile.dataset.t):[];
 if(miss.length){ev.preventDefault();ev.stopPropagation();sessionStorage.setItem('veda',JSON.stringify({v:document.body.dataset.cur||cur,t:tile.dataset.t,have:have.filter(function(i){return i!=='data1'&&ALL.indexOf(i)>=0}).concat(miss)}));location.hash='';location.reload();return}var need=g?G[g].split(' '):ev.target.closest('.gsopen,#vvb')?ALL:null;
