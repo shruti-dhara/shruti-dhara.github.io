@@ -58,3 +58,17 @@ body.home #out{width:100%;max-width:640px;margin:0 auto;padding:16px 14px 96px}
 body.home .vcards{box-sizing:border-box;width:100%;margin-left:0;margin-right:0}
 body.home .vcard{align-items:center}
 }
+
+/* tiles */
+#out .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));grid-auto-rows:1fr;gap:16px;margin:10px 0 26px}
+#out .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:100%;min-height:112px;margin:0;padding:18px 14px;text-align:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;box-shadow:0 2px 8px #0000000f;transition:transform .15s,box-shadow .15s}
+#out .card:hover,#out .vcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0000002b}
+#out .vcard{--t:#14606e;border-top:5px solid var(--t)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--t) 10%,var(--surface)),var(--surface) 70%)!important}
+#out .vcard:nth-child(1){--t:#c2571a}
+#out .vcard:nth-child(2){--t:#7b4bb0}
+#out .vcard:nth-child(3){--t:#8a2d3c}
+#out .vcard:nth-child(4){--t:#b8860b}
+#out .vcard:nth-child(5){--t:#2e7d4f}
+#out .vcard:nth-child(6){--t:#14606e}
+@media(max-width:480px){#out .cards{grid-template-columns:1fr 1fr;gap:10px}#out .card{min-height:100px;padding:14px 8px;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){#out .card,#out .vcard{transition:none}#out .card:hover,#out .vcard:hover{transform:none}}
