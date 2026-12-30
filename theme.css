@@ -72,3 +72,6 @@ body.home .vcard{align-items:center}
 #out .vcard:nth-child(6){--t:#14606e}
 @media(max-width:480px){#out .cards{grid-template-columns:1fr 1fr;gap:10px}#out .card{min-height:100px;padding:14px 8px;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){#out .card,#out .vcard{transition:none}#out .card:hover,#out .vcard:hover{transform:none}}
+
+/* reading text is always a single column */
+main#out.cols{column-count:1!important;column-rule:0}
