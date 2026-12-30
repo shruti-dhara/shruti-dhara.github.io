@@ -75,3 +75,13 @@ body.home .vcard{align-items:center}
 
 /* reading text is always a single column */
 main#out.cols{column-count:1!important;column-rule:0}
+
+/* clear previous and next buttons */
+#fprev,#fnext{width:56px!important;height:56px!important;font-size:2rem!important;line-height:1!important;background:var(--accent)!important;color:var(--surface)!important;border:2px solid var(--surface)!important;border-radius:50%!important;box-shadow:0 4px 14px #0006!important;opacity:1!important}
+#fprev:disabled,#fnext:disabled{opacity:.35!important}
+#out .hd button{min-height:44px;padding:8px 16px;font-size:1rem;font-weight:700;background:var(--accent);color:var(--surface);border:1px solid var(--accent);border-radius:24px}
+#out .hd button:disabled{background:transparent;color:var(--muted);border-color:var(--line)}
+
+/* quiet text-size and dark-mode controls on the home page */
+body.home #sm,body.home #lg,body.home #th{min-height:28px!important;min-width:28px;padding:2px 6px!important;font-size:.8rem!important;font-weight:400!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;opacity:.7}
+body.home #sm:hover,body.home #lg:hover,body.home #th:hover,body.home #sm:focus-visible,body.home #lg:focus-visible,body.home #th:focus-visible{opacity:1}
