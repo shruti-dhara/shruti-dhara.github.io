@@ -10,6 +10,20 @@ box.hidden=false;box.textContent='ग्रन्थाः आनीयन्त
 return new Promise(function(ok,no){var s=document.createElement('script');s.src='d-'+i+'.js';
 s.onload=function(){box.hidden=true;have.push(i);ok(document.getElementById(i))};
 s.onerror=function(){box.hidden=true;s.remove();no(new Error('load failed'))};document.body.appendChild(s)})};
+var TK=['sam','pada','krama','br','kath','ar','ek','suk'],ttKey=null,fullNeed=window.need;
+function part(k){return fetch('d-tt_'+k+'.js').then(function(r){if(!r.ok)throw 0;return r.json()})}
+window.need=function(i){var k=ttKey;if(i!=='ttz'||!k||document.getElementById(i))return fullNeed(i);
+return part(k).then(function(v){var o={};TK.forEach(function(x){o[x]={}});o[k]=v;
+return new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()}).then(function(b){var u=new Uint8Array(b),s='';for(var j=0;j<u.length;j+=32768)s+=String.fromCharCode.apply(null,u.subarray(j,j+32768));return {textContent:btoa(s)}}).catch(function(){return fullNeed(i)})};
+function taitt(ev){var t=ev.target.closest('[data-t]'),n=t?t.dataset.t-30:-1,keys=[];
+if(n>=0&&n<8){ttKey=TK[n];keys=[ttKey]}
+else if(ev.target.closest('.gsopen,#gs,#gsall,#vvb')){ttKey=null;keys=TK}
+else{var g=ev.target.closest('#tg');if(g){var x=g.textContent;keys=x.indexOf('क्रम')>=0?['krama']:x.indexOf('पद')>=0?['pada']:x.indexOf('संहिता')>=0?['sam']:[]}}
+if(typeof TTD==='undefined'||!TTD)return;
+var miss=keys.filter(function(k){return TTD[k]&&!Object.keys(TTD[k]).length});if(!miss.length)return;
+ev.preventDefault();ev.stopImmediatePropagation();var el=ev.target;box.hidden=false;box.textContent='ग्रन्थाः आनीयन्ते…';
+Promise.all(miss.map(part)).then(function(v){miss.forEach(function(k,j){TTD[k]=v[j]});box.hidden=true;el.click()}).catch(function(){box.textContent='Could not load the texts. Check your connection and reload.'})}
+document.addEventListener('click',taitt,true);
 function fill(to,from){if(to.length===5&&typeof to[3]==='string'){to[3]=from[3];to[4]=from[4]}else to.forEach(function(x,i){if(Array.isArray(x))fill(x,from[i])})}
 function rest(){var s=document.createElement('script');s.src='d-data.js';
 s.onload=function(){var e=document.querySelectorAll('[id="data"]');fill(A,JSON.parse(e[e.length-1].textContent));full=true;box.hidden=true};
