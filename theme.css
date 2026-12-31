@@ -39,7 +39,6 @@ body.home[data-v]:not([data-v=""]) #out{max-width:1040px!important;margin:0 auto
 .vcard:hover{border-color:var(--accent)!important;box-shadow:0 8px 20px #0002}
 .vback{margin:0 0 8px}
 @media(max-width:600px){body:not(.home) #out{margin:0;border:0;border-radius:0;padding:16px 14px 96px}}
-@media(min-width:900px){#vvb{left:20px!important;right:auto!important;transform:none!important}}
 
 /* one shared column for header and every page */
 #out,header{box-sizing:border-box}
@@ -89,3 +88,14 @@ body.home #sm:hover,body.home #lg:hover,body.home #th:hover,body.home #sm:focus-
 /* home header stays on one line */
 body.home header{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
 body.home header h1{flex:0 0 auto!important;min-width:max-content;justify-content:flex-start;overflow:visible;margin:0 auto 0 0}
+
+/* space after rishi, devata, chhandas labels */
+.sh span{display:inline-block;margin-right:1.2em}
+.sh i,#out .rd i,#out .meta i,#out .mt i{margin-right:.5em}
+
+/* go to button sits in the header */
+#vvb{position:absolute!important;top:calc(16px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:auto!important;right:12px!important;transform:none!important;font-size:0!important;padding:6px 14px!important;min-height:36px!important}
+#vvb::before{content:"★ Go to";font-size:.85rem}
+#vvp{top:60px!important;bottom:auto!important}
+body.home header{padding-right:100px}
+@media(min-width:900px){body header,body.home header{padding-right:max(124px,calc(50% - 496px))}#vvb{right:max(16px,calc(50% - 604px))!important}}
