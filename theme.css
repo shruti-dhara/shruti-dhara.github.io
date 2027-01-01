@@ -90,8 +90,8 @@ body.home header{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
 body.home header h1{flex:0 0 auto!important;min-width:max-content;justify-content:flex-start;overflow:visible;margin:0 auto 0 0}
 
 /* space after rishi, devata, chhandas labels */
-.sh span{display:inline-block;margin-right:1.2em}
-.sh i,#out .rd i,#out .meta i,#out .mt i{margin-right:.5em}
+.sh span,.sc span{display:inline-block;margin-right:1.2em}
+#out span>i:first-child{margin-right:.5em}
 
 /* go to button sits in the header */
 #vvb{position:absolute!important;top:calc(16px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:auto!important;right:12px!important;transform:none!important;font-size:0!important;padding:6px 14px!important;min-height:36px!important}
