@@ -497,7 +497,7 @@ $('d').onchange=()=>show(key($('a').value,$('d').value));
 $('sm').onclick=()=>{fs=Math.max(.8,fs-.07);document.documentElement.style.setProperty('--fs',fs+'rem');P.set('fs2',fs)};
 $('lg').onclick=()=>{fs=Math.min(2.4,fs+.07);document.documentElement.style.setProperty('--fs',fs+'rem');P.set('fs2',fs)};
 $('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark';P.set('theme',r.dataset.theme)};
-function index(){if(idx[T])return idx[T];const r=[];A.forEach((x,i)=>x[2].forEach(vg=>vg.forEach(m=>r.push([i,m,strip(m[T])]))));return idx[T]=r}
+function index(){if(idx[T])return idx[T];const r=[];A.forEach((x,i)=>x[2].forEach(vg=>vg.forEach(m=>r.push([i,m,gsC(m[T])]))));return idx[T]=r}
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(search,250)};
 function search(){
   if(document.body.classList.contains('sv')){svSearch();return}
@@ -515,12 +515,11 @@ function search(){
   if(document.body.classList.contains('ab')){abSearch();return}
   if(document.body.classList.contains('say')){saySearch();return}
   if(T===10){krSearch();return}
-  const q=strip($('q').value.trim());
+  const q=gsC($('q').value);
   if(!q){show(cur);return}
   const hits=[];for(const r of index()){if(r[2].includes(q)){hits.push(r);if(hits.length>=100)break}}
-  const re=new RegExp('('+q.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\u0951-\\u0954\\u1CD0-\\u1CFF]*')+')','g');
   out.innerHTML=`<div class="note">${NAME[T]} · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+
-    hits.map(r=>{const x=A[r[0]];return `<div class="varga"><div class="ref"><a href="#${KEY[T]}-a${x[0]}-d${x[1]}" data-i="${r[0]}">अष्टक ${x[0]} · अध्याय ${x[1]} · ${r[1][0]}.${r[1][1]}.${r[1][2]}</a></div><div class="mantra">${esc(fmt(r[1])).replace(re,'<mark>$1</mark>')}</div></div>`}).join('');
+    hits.map(r=>{const x=A[r[0]];return `<div class="varga"><div class="ref"><a href="#${KEY[T]}-a${x[0]}-d${x[1]}" data-i="${r[0]}">अष्टक ${x[0]} · अध्याय ${x[1]} · ${r[1][0]}.${r[1][1]}.${r[1][2]}</a></div><div class="mantra">${(()=>{const t=r[1][T],[s0,e0]=gsLoc(t,r[2].indexOf(q),q.length);return esc(t.slice(0,s0))+'<mark>'+esc(t.slice(s0,e0))+'</mark>'+esc(t.slice(e0))})()}</div></div>`}).join('');
 }
 
 
@@ -581,16 +580,16 @@ async function openSay(m,s,push,focus){
 $('ma').onchange=()=>openSay(+$('ma').value,SL.find(p=>p[0]==$('ma').value)[1],true);
 $('su').onchange=()=>openSay(+$('ma').value,+$('su').value,true);
 function saySearch(){
-  const q=nq($('q').value);
+  const q=gsC($('q').value);
   if(!q){showSay(sc);return}
   if(!SIDX){SIDX=[];SL.forEach((p,i)=>{const e=SAY[p[0]][p[1]];
-    if(e[0])SIDX.push([i,0,p[0]+'.'+p[1]+' · सूक्तोपोद्घात',nq(e[0])]);
-    e[1].forEach(g=>SIDX.push([i,g[0][0],glabel(p[0],p[1],g[0]),nq(g[1])]))})}
+    if(e[0])SIDX.push([i,0,p[0]+'.'+p[1]+' · सूक्तोपोद्घात',e[0],gsC(e[0])]);
+    e[1].forEach(g=>SIDX.push([i,g[0][0],glabel(p[0],p[1],g[0]),g[1],gsC(g[1])]))})}
   const hits=[];
-  for(const r of SIDX){const k=r[3].indexOf(q);if(k>=0){hits.push([r,k]);if(hits.length>=100)break}}
+  for(const r of SIDX){const k=r[4].indexOf(q);if(k>=0){hits.push([r,k]);if(hits.length>=100)break}}
   out.innerHTML=`<div class="note">संहिताभाष्यम् · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+hits.map(([r,k])=>{
-    const t=r[3],a=Math.max(0,k-70),b=Math.min(t.length,k+q.length+110),p=SL[r[0]];
-    return `<div class="varga"><div class="ref"><a href="#say-m${p[0]}-s${p[1]}" data-sg="${r[0]}" data-f="g-${p[0]}-${p[1]}-${r[1]}">${r[2]}</a></div><div class="bh">${a?'…':''}${esc(t.slice(a,k))}<mark>${esc(q)}</mark>${esc(t.slice(k+q.length,b))}${b<t.length?'…':''}</div></div>`}).join('');
+    const p=SL[r[0]];
+    return `<div class="varga"><div class="ref"><a href="#say-m${p[0]}-s${p[1]}" data-sg="${r[0]}" data-f="g-${p[0]}-${p[1]}-${r[1]}">${r[2]}</a></div><div class="bh">${snip(r[3],k,q.length)}</div></div>`}).join('');
 }
 
 /* ---- Aitareya Brahmana division ---- */
@@ -615,14 +614,14 @@ function openAb(n,push,focus){let i=AB.adh.findIndex(a=>a[1]==n);if(i<0)i=0;show
 $('pc').onchange=()=>{const i=AB.adh.findIndex(a=>a[0]==$('pc').value);showAb(i,true)};
 $('av').onchange=()=>openAb(+$('av').value,true);
 function abSearch(){
-  const q=nq($('q').value);
+  const q=gsC($('q').value);
   if(!q){showAb(ac);return}
-  if(!ABIDX){ABIDX=[];AB.adh.forEach((a,i)=>a[4].forEach((k,j)=>ABIDX.push([i,`अध्याय ${a[1]} · खण्ड ${j+a[2]}`,`k-${a[1]}-${k[0]}`,nq(k[1])])))}
+  if(!ABIDX){ABIDX=[];AB.adh.forEach((a,i)=>a[4].forEach((k,j)=>ABIDX.push([i,`अध्याय ${a[1]} · खण्ड ${j+a[2]}`,`k-${a[1]}-${k[0]}`,k[1],gsC(k[1])])))}
   const hits=[];
-  for(const r of ABIDX){const k=r[3].indexOf(q);if(k>=0){hits.push([r,k]);if(hits.length>=100)break}}
+  for(const r of ABIDX){const k=r[4].indexOf(q);if(k>=0){hits.push([r,k]);if(hits.length>=100)break}}
   out.innerHTML=`<div class="note">ऐतरेयब्राह्मणम् · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+hits.map(([r,k])=>{
-    const t=r[3],a=Math.max(0,k-70),b=Math.min(t.length,k+q.length+110),ad=AB.adh[r[0]];
-    return `<div class="varga"><div class="ref"><a href="#ab-a${ad[1]}" data-ag="${r[0]}" data-f="${r[2]}">${r[1]}</a><small>पञ्चिका ${ad[0]}</small></div><div class="bh ab">${a?'…':''}${esc(t.slice(a,k))}<mark>${esc(q)}</mark>${esc(t.slice(k+q.length,b))}${b<t.length?'…':''}</div></div>`}).join('');
+    const ad=AB.adh[r[0]];
+    return `<div class="varga"><div class="ref"><a href="#ab-a${ad[1]}" data-ag="${r[0]}" data-f="${r[2]}">${r[1]}</a><small>पञ्चिका ${ad[0]}</small></div><div class="bh ab">${snip(r[3],k,q.length)}</div></div>`}).join('');
 }
 
 
@@ -654,16 +653,16 @@ function showUp(i,push,focus){
 function openUp(n,push,focus){let i=n-1;if(!(i>=0&&i<UP.length))i=0;showUp(i,push,focus)}
 $('uk').onchange=()=>showUp(+$('uk').value,true);
 function upSearch(){
-  const q=nq($('q').value);
+  const q=gsC($('q').value);
   if(!q){showUp(uc);return}
   if(!UPIDX){UPIDX=[];UP.forEach((k,i)=>{const {bl,intro}=upBlocks(k);
-    if(intro.length)UPIDX.push([i,`अध्याय ${k.ch} · खण्ड ${i+1} · उपोद्घात`,`u-${i+1}-0`,nq(intro.join(' '))]);
-    bl.forEach(b=>UPIDX.push([i,`अध्याय ${k.ch} · खण्ड ${i+1} · ${upLabel(b.m)}`,`u-${i+1}-${b.m[0][2]}`,nq(b.m.map(x=>x[1]).join(' ')+' '+b.b.join(' '))]))})}
+    if(intro.length)UPIDX.push([i,`अध्याय ${k.ch} · खण्ड ${i+1} · उपोद्घात`,`u-${i+1}-0`,intro.join(' '),gsC(intro.join(' '))]);
+    bl.forEach(b=>UPIDX.push([i,`अध्याय ${k.ch} · खण्ड ${i+1} · ${upLabel(b.m)}`,`u-${i+1}-${b.m[0][2]}`,b.m.map(x=>x[1]).join(' ')+' '+b.b.join(' '),gsC(b.m.map(x=>x[1]).join(' ')+' '+b.b.join(' '))]))})}
   const hits=[];
-  for(const r of UPIDX){const j=r[3].indexOf(q);if(j>=0){hits.push([r,j]);if(hits.length>=100)break}}
+  for(const r of UPIDX){const j=r[4].indexOf(q);if(j>=0){hits.push([r,j]);if(hits.length>=100)break}}
   out.innerHTML=`<div class="note">ऐतरेयोपनिषद्भाष्यम् · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+hits.map(([r,j])=>{
-    const t=r[3],a=Math.max(0,j-70),b=Math.min(t.length,j+q.length+110);
-    return `<div class="varga"><div class="ref"><a href="#up-k${r[0]+1}" data-ug="${r[0]}" data-f="${r[2]}">${r[1]}</a></div><div class="bh ab">${a?'…':''}${esc(t.slice(a,j))}<mark>${esc(q)}</mark>${esc(t.slice(j+q.length,b))}${b<t.length?'…':''}</div></div>`}).join('');
+    
+    return `<div class="varga"><div class="ref"><a href="#up-k${r[0]+1}" data-ug="${r[0]}" data-f="${r[2]}">${r[1]}</a></div><div class="bh ab">${snip(r[3],j,q.length)}</div></div>`}).join('');
 }
 
 
@@ -690,14 +689,14 @@ function openAa(a,b,push,focus){let i=AAP.findIndex(p=>p.a==a&&p.b==b);if(i<0)i=
 $('ka').onchange=()=>openAa(+$('ka').value,AAP.find(p=>p.a==$('ka').value).b,true);
 $('kj').onchange=()=>openAa(+$('ka').value,+$('kj').value,true);
 function aaSearch(){
-  const q=nq($('q').value);
+  const q=gsC($('q').value);
   if(!q){showAa(ak);return}
-  if(!AAIDX){AAIDX=[];AAP.forEach((pg,i)=>pg.s.forEach(x=>AAIDX.push([i,x[0].join('.'),`aa-${x[0].join('-')}`,nq(x[2].join(' '))])))}
+  if(!AAIDX){AAIDX=[];if(AA.intro.length){const t=AA.intro.join(' ');AAIDX.push([0,'शान्तिपाठः','aa-0',t,gsC(t)])}AAP.forEach((pg,i)=>pg.s.forEach(x=>AAIDX.push([i,x[0].join('.'),`aa-${x[0].join('-')}`,x[2].join(' '),gsC(x[2].join(' '))])))}
   const hits=[];
-  for(const r of AAIDX){const j=r[3].indexOf(q);if(j>=0){hits.push([r,j]);if(hits.length>=100)break}}
+  for(const r of AAIDX){const j=r[4].indexOf(q);if(j>=0){hits.push([r,j]);if(hits.length>=100)break}}
   out.innerHTML=`<div class="note">ऐतरेयारण्यकम् · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+hits.map(([r,j])=>{
-    const t=r[3],a=Math.max(0,j-70),b=Math.min(t.length,j+q.length+110),pg=AAP[r[0]];
-    return `<div class="varga"><div class="ref"><a href="#aa-${pg.a}-${pg.b}" data-gg="${r[0]}" data-f="${r[2]}">${r[1]}</a></div><div class="bh ab">${a?'…':''}${esc(t.slice(a,j))}<mark>${esc(q)}</mark>${esc(t.slice(j+q.length,b))}${b<t.length?'…':''}</div></div>`}).join('');
+    const pg=AAP[r[0]];
+    return `<div class="varga"><div class="ref"><a href="#aa-${pg.a}-${pg.b}" data-gg="${r[0]}" data-f="${r[2]}">${r[1]}</a></div><div class="bh ab">${snip(r[3],j,q.length)}</div></div>`}).join('');
 }
 
 const SAYRE=/^#say-m(\d+)-s(\d+)$/;
@@ -825,7 +824,7 @@ async function gsBuild(t){
   if(t===3||t===4){A.forEach((x,i)=>x[2].forEach(vg=>vg.forEach(m=>gsAdd(r,m[t===3?3:4],`अष्टक ${x[0]} · अध्याय ${x[1]} · ${m[0]}.${m[1]}.${m[2]}`,`data-gt="${t}:${i}"`,`#${t===3?'sam':'pada'}-a${x[0]}-d${x[1]}`,'mantra'))))}
   else if(t===10){await loadKr();A.forEach((x,i)=>x[2].forEach((vg,n)=>{const raw=(KRD[VOFF[i]+n]||'').split('\n').join(' ॥ ');if(raw)gsAdd(r,raw,`अष्टक ${x[0]} · अध्याय ${x[1]} · वर्ग ${n+1} · ${vg[0][0]}.${vg[0][1]}.${vg[0][2]}`,`data-gt="10:${i}"`,`#krama-a${x[0]}-d${x[1]}`,'mantra kr')}))}
   else if(t===6){AB.adh.forEach((a,i)=>a[4].forEach((k,j)=>gsAdd(r,k[1],`अध्याय ${a[1]} · खण्ड ${j+a[2]}`,`data-ag="${i}" data-f="k-${a[1]}-${k[0]}"`,`#ab-a${a[1]}`)))}
-  else if(t===8){AAP.forEach((pg,i)=>pg.s.forEach(x=>gsAdd(r,x[2].join(' '),x[0].join('.'),`data-gg="${i}" data-f="aa-${x[0].join('-')}"`,`#aa-${pg.a}-${pg.b}`)))}
+  else if(t===8){if(AA.intro.length)gsAdd(r,AA.intro.join(' '),'शान्तिपाठः','data-gg="0" data-f="aa-0"','#aa-'+AAP[0].a+'-'+AAP[0].b);AAP.forEach((pg,i)=>pg.s.forEach(x=>gsAdd(r,x[2].join(' '),x[0].join('.'),`data-gg="${i}" data-f="aa-${x[0].join('-')}"`,`#aa-${pg.a}-${pg.b}`)))}
   else if(t===7){UP.forEach((k,i)=>{const {bl,intro}=upBlocks(k);
     if(intro.length)gsAdd(r,intro.join(' '),`अध्याय ${k.ch} · खण्ड ${i+1} · उपोद्घात`,`data-ug="${i}" data-f="u-${i+1}-0"`,`#up-k${i+1}`);
     bl.forEach(b=>gsAdd(r,b.m.map(x=>x[1]).join(' ')+' '+b.b.join(' '),`अध्याय ${k.ch} · खण्ड ${i+1} · ${upLabel(b.m)}`,`data-ug="${i}" data-f="u-${i+1}-${b.m[0][2]}"`,`#up-k${i+1}`))})}
@@ -835,7 +834,17 @@ async function gsBuild(t){
   else if(t===9){SB.k.forEach((k,i)=>sbGroups(k).forEach((g,gi)=>gsAdd(r,g.m.filter(Boolean).concat(g.b).join(' ¶ '),`अध्याय ${k[0]} · खण्ड ${k[1]}`,`data-bg="${i}" data-f="b-${k[0]}-${k[1]}-${gi}"`,`#sb-a${k[0]}-k${k[1]}`)))}
   else if(t===11){PR.p.forEach((p,i)=>p[2].forEach((b,bi)=>gsAdd(r,b.join(' / '),p[0],`data-pg="${i}" data-f="pr-${i+1}-${bi}"`,`#pr-${i+1}`)))}
   return gsE[t]=r}
+const snip=(raw,p,ql)=>{const [s0,e0]=gsLoc(raw,p,ql),a=Math.max(0,s0-70),b=Math.min(raw.length,e0+110);
+  return `${a?'…':''}${esc(raw.slice(a,s0))}<mark>${esc(raw.slice(s0,e0))}</mark>${esc(raw.slice(e0,b))}${b<raw.length?'…':''}`};
 function gsLoc(raw,p,ql){let k=0,s0=0,e0=raw.length;for(let i=0;i<raw.length;i++){if(SBSKIP.test(raw[i]))continue;if(k===p)s0=i;k++;if(k===p+ql){e0=i+1;break}}return [s0,e0]}
+const gsCard=(e,p,ql)=>`<div class="varga"><div class="ref"><a href="${e.href}" ${e.attrs}>${e.label}</a></div><div class="${e.cls}">${snip(e.raw,p,ql)}</div></div>`;
+// adds the next 100 results of one text, without leaving the search page
+function gsMore(link){
+  const t=+link.dataset.gs,q=gsC(gsQ),sec=link.closest('section'),done=sec.querySelectorAll('.varga').length;
+  const all=[];for(const e of gsE[t]){const p=e.c.indexOf(q);if(p>=0)all.push([e,p])}
+  link.insertAdjacentHTML('beforebegin',all.slice(done,done+100).map(([e,p])=>gsCard(e,p,q.length)).join(''));
+  const left=all.length-sec.querySelectorAll('.varga').length;
+  if(left>0)link.textContent=`अधिकाः परिणामाः (${left}) →`;else link.remove()}
 async function gsRun(qraw){
   const tok=++gsTok,box=$('gres');if(!box)return;gsQ=qraw;
   const q=gsC(qraw);
@@ -850,8 +859,7 @@ async function gsRun(qraw){
     for(const e of gsE[t]){const p=e.c.indexOf(q);if(p>=0){n++;if(hits.length<8)hits.push([e,p])}}
     if(!n)continue;any+=n;
     let h=`<section class="sec"><h3>${GSN[t]}<small>${n} परिणामाः</small></h3>`;
-    h+=hits.map(([e,p])=>{const [s0,e0]=gsLoc(e.raw,p,q.length),a=Math.max(0,s0-70),b=Math.min(e.raw.length,e0+110);
-      return `<div class="varga"><div class="ref"><a href="${e.href}" ${e.attrs}>${e.label}</a></div><div class="${e.cls}">${a?'…':''}${esc(e.raw.slice(a,s0))}<mark>${esc(e.raw.slice(s0,e0))}</mark>${esc(e.raw.slice(e0,b))}${b<e.raw.length?'…':''}</div></div>`}).join('');
+    h+=hits.map(([e,p])=>gsCard(e,p,q.length)).join('');
     if(n>hits.length)h+=`<a class="lk more" href="#" data-gs="${t}">सर्वे ${n} परिणामाः →</a>`;
     box.insertAdjacentHTML('beforeend',h+'</section>')}
   if(!any)box.innerHTML='<div class="note">न किमपि लब्धम्</div>'}
@@ -864,13 +872,9 @@ function showGs(q,push){
   $('gsb').onclick=()=>gsRun(gq.value);
   window.scrollTo(0,0);if(push!==false)nav('#search');
   gq.focus();if(gq.value)gsRun(gq.value)}
-async function goSec(t,q){
-  if(t===5)await openSay(1,1,true);else if(t===6)openAb(1,true);else if(t===7)openUp(1,true);else if(t===8)openAa(1,1,true);else if(t===9)openSb(1,1,true);else if(t===11)openPr(1,true);
-  else{if(t===10)await loadKr();T=t;show(0)}
-  $('q').value=q;search()}
 out.addEventListener('click',e=>{
   const g=e.target.closest('[data-gt]');if(g){e.preventDefault();const [t,i]=g.dataset.gt.split(':');T=+t;$('q').value='';show(+i);return}
-  const m=e.target.closest('[data-gs]');if(m){e.preventDefault();goSec(+m.dataset.gs,gsQ);return}
+  const m=e.target.closest('[data-gs]');if(m){e.preventDefault();gsMore(m);return}
   if(e.target.closest('[data-gso]')){e.preventDefault();showGs()}});
 $('gs').onclick=()=>showGs();
 
@@ -1194,13 +1198,13 @@ function showUm(f,push,focus){
   if(w[8].length>1){sel.innerHTML=w[8].map((q,j)=>`<option value="${UMS[wi]+j}">${esc(q[0])}</option>`).join('');sel.value=f;sel.style.display=''}
   else{sel.innerHTML='';sel.style.display='none'}
   let h=`<div class="hd"><button ${f<1?'disabled':''} data-un="${f-1}">← पूर्वम्</button><h2>${esc(w[3])}<small>${w[0]}. ${esc(w[2])} · ${UMVN[w[4]]}${w[8].length>1?' · '+esc(p[0]):''}</small></h2><button ${f>=UMF.length-1?'disabled':''} data-un="${f+1}">अग्रिमम् →</button></div>`;
-  if(pi===0&&w[6])h+=`<details class="inv"><summary>शान्तिपाठः</summary><div class="mantra">${umFmt(w[6])}</div></details>`;
-  if(pi===0&&w[5])h+=`<div class="ttn">${esc(w[5])}</div>`;
-  if(p[1])h+=`<details class="inv"><summary>शान्तिपाठः</summary><div class="mantra">${umFmt(p[1])}</div></details>`;
+  if(pi===0&&w[6])h+=`<details class="inv" id="um-${f}-s"><summary>शान्तिपाठः</summary><div class="mantra">${umFmt(w[6])}</div></details>`;
+  if(pi===0&&w[5])h+=`<div class="ttn" id="um-${f}-h">${esc(w[5])}</div>`;
+  if(p[1])h+=`<details class="inv" id="um-${f}-p"><summary>शान्तिपाठः</summary><div class="mantra">${umFmt(p[1])}</div></details>`;
   p[2].forEach((x,k)=>{h+=`<div class="varga" id="um-${f}-${k}">${x[0]?`<div class="ref"><b>${esc(x[0])}</b></div>`:''}<div class="mantra">${umFmt(x[1])}</div></div>`});
-  if(pi===w[8].length-1&&w[7])h+=`<details class="inv"><summary>समाप्तिः</summary><div class="mantra">${umFmt(w[7])}</div></details>`;
+  if(pi===w[8].length-1&&w[7])h+=`<details class="inv" id="um-${f}-e"><summary>समाप्तिः</summary><div class="mantra">${umFmt(w[7])}</div></details>`;
   out.innerHTML=h;
-  const t=focus&&document.getElementById(focus);if(t)t.scrollIntoView();else window.scrollTo(0,0);
+  const t=focus&&document.getElementById(focus);if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}else window.scrollTo(0,0);
   if(push!==false)try{nav('#um-'+w[1]+'-'+(pi+1))}catch(_){}
 }
 async function openUm(f,push,focus){
@@ -1212,11 +1216,17 @@ async function openUmId(id,page,push,focus){
 async function openUmQuiet(){try{await loadUm()}catch(err){out.innerHTML='<div class="note">Could not load the Upanishads in this browser ('+esc(String(err))+').</div>';throw err}}
 $('umw').onchange=()=>openUm(UMS[+$('umw').value],true);
 $('ump').onchange=()=>openUm(+$('ump').value,true);
+function umTexts(wi){const w=UMD[wi],r=[];w[8].forEach((p,pi)=>{const f=UMS[wi]+pi;
+    if(pi===0&&w[6])r.push([f,'s',umPlain(w[6]),'शान्तिपाठः']);
+    if(pi===0&&w[5])r.push([f,'h',umPlain(w[5]),w[2]]);
+    if(p[1])r.push([f,'p',umPlain(p[1]),'शान्तिपाठः']);
+    p[2].forEach((x,k)=>r.push([f,k,umPlain(x[1]),x[0]]));
+    if(pi===w[8].length-1&&w[7])r.push([f,'e',umPlain(w[7]),'समाप्तिः'])});return r}
 function umSearch(){
   const q=gsC($('q').value);
   if(!q){showUm(umc);return}
   const [wi]=UMF[umc],w=UMD[wi];
-  if(!UMIDX[wi]){UMIDX[wi]=[];w[8].forEach((p,pi)=>p[2].forEach((x,k)=>{const raw=umPlain(x[1]);UMIDX[wi].push([UMS[wi]+pi,k,raw,gsC(raw),x[0]])}))}
+  if(!UMIDX[wi])UMIDX[wi]=umTexts(wi).map(([f,k,raw,l])=>[f,k,raw,gsC(raw),l]);
   const hits=[];
   for(const r of UMIDX[wi]){const p=r[3].indexOf(q);if(p>=0){hits.push([r,p]);if(hits.length>=100)break}}
   out.innerHTML=`<div class="note">${esc(w[3])} · ${hits.length>=100?'प्रथमाः १०० परिणामाः':hits.length+' परिणामाः'}</div>`+hits.map(([r,p])=>{
@@ -1307,7 +1317,7 @@ gsBuild=async function(t){
     SVD.forEach((s,i)=>s[9].forEach(m=>gsAdd(r,svPlain(m[1]),`${s[1]} · ${s[3]} · ${s[5]} · ${m[0]}`,`data-sv="${i}" data-f="sv-${s[0]}-${s[2]}-${s[4]}-${m[0]}"`,`#sv-${s[0]}-${s[2]}-${s[4]}`,'mantra')))}
   else if(t===25){
     await loadUm();
-    UMD.forEach((w,wi)=>w[8].forEach((p,pi)=>p[2].forEach((x,k)=>gsAdd(r,umPlain(x[1]),`${w[3]}${x[0]?' · '+x[0]:''}`,`data-un="${UMS[wi]+pi}" data-f="um-${UMS[wi]+pi}-${k}"`,`#um-${w[1]}-${pi+1}`,'mantra'))))}
+    UMD.forEach((w,wi)=>umTexts(wi).forEach(([f,k,raw,l])=>gsAdd(r,raw,`${w[3]}${l?' · '+l:''}`,`data-un="${f}" data-f="um-${f}-${k}"`,`#um-${w[1]}-${UMF[f][1]+1}`,'mantra')))}
   else if(t===24){
     PPD.forEach((s,i)=>s[3].forEach((v,k)=>{if(v[0]!=='#')gsAdd(r,ppPlain(v[1]),`पैप्पलादसंहिता · ${s[0]}.${s[1]}${v[0]?'.'+v[0]:''}`,`data-pp="${i}" data-f="pp-${i}-${k}"`,`#pp-${s[0]}-${s[1]}`,'mantra')}))}
   else if(t===23){
@@ -1321,11 +1331,6 @@ gsBuild=async function(t){
     const cat=TTC[t-30][0],D=TTD[cat];
     D.l.forEach((ls,i)=>ls.forEach((l,k)=>{if(ttSv.test(l))gsAdd(r,ttPlain(l),D.t[i],`data-tt="${cat}:${i}" data-f="tt-${k}"`,`#tt-${cat}-${i+1}`,'mantra')}))}
   return gsE[t]=r};
-const _goSec=goSec;
-goSec=async function(t,q){
-  if(t<20)return _goSec(t,q);
-  await openT(t);$('q').value=q;search()};
-
 out.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}});
 document.querySelectorAll('header select').forEach(s=>{s.title=s.getAttribute('aria-label')||''});
 
