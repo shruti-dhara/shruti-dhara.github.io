@@ -2,10 +2,10 @@
 /* A=[[ashtaka,adhyaya,[varga:[[mandala,sukta,mantra,samhita,padapatha]...]...]]...]  */
 const A=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id),out=$('out');
-const P={get:k=>{try{return localStorage.getItem('rv-'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('rv-'+k,v)}catch(e){}}};
+const PREF={get:k=>{try{return localStorage.getItem('rv-'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('rv-'+k,v)}catch(e){}}};
 const nav=u=>{try{if(location.hash!==u)history.pushState(null,'',u)}catch(e){}};
 const NAME={3:'संहिता',4:'पदपाठः',10:'क्रमपाठः'},KEY={3:'sam',4:'pada',10:'krama'},NEXT={3:4,4:10,10:3};
-let T=null,cur=0,fs=parseFloat(P.get('fs2'))||(matchMedia('(max-width:640px)').matches?1.08:1.25),idx={};
+let T=null,cur=0,fs=parseFloat(PREF.get('fs2'))||(matchMedia('(max-width:640px)').matches?1.08:1.25),idx={};
 const strip=t=>t.replace(/[\u0951-\u0954\u1CD0-\u1CFF\u200c\u200d]/g,'').replace(/ऽ/g,'').replace(/[॥।]/g,' ');
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=m=>m[T]+'\u00a0॥\u00a0'+m[2]+'\u00a0॥';
@@ -13,7 +13,7 @@ const uniq=l=>[...new Set(l)];
 const key=(a,d)=>A.findIndex(x=>x[0]==a&&x[1]==d);
 $('a').innerHTML=uniq(A.map(x=>x[0])).map(a=>`<option value="${a}">अष्टक ${a}</option>`).join('');
 const fillD=a=>{$('d').innerHTML=A.filter(x=>x[0]==a).map(x=>`<option value="${x[1]}">अध्याय ${x[1]}</option>`).join('')};
-function lastCard(){try{const l=JSON.parse(P.get('last')||'null');if(l&&/^#[\w-]+$/.test(l.h)&&l.h!=='#home')return `<a class="cont" href="${l.h}"><small>पुनः पठ्यताम्</small>${esc(l.t)}</a>`}catch(e){}return ''}
+function lastCard(){try{const l=JSON.parse(PREF.get('last')||'null');if(l&&/^#[\w-]+$/.test(l.h)&&l.h!=='#home')return `<a class="cont" href="${l.h}"><small>पुनः पठ्यताम्</small>${esc(l.t)}</a>`}catch(e){}return ''}
 function home(push){
   document.body.dataset.v='';T=null;document.body.classList.remove('pr','mv','gs','sb','say','ab','up','aa','sv','tt','av','ky','md','pp','um');document.body.classList.add('home');$('q').value='';
   out.innerHTML=`<div class="homebox"><h2>श्रुतिधारा</h2><p class="lead">Choose a Veda to begin, or search every text at once.</p><button class="gsopen" data-gso="1">⌕ अन्वेषणम् · Search all</button>
@@ -95,9 +95,9 @@ $('hm').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home()
 $('tg').onclick=()=>{T=NEXT[T];$('q').value?search():show(cur)};
 $('a').onchange=()=>show(key($('a').value,1));
 $('d').onchange=()=>show(key($('a').value,$('d').value));
-$('sm').onclick=()=>{fs=Math.max(.8,fs-.07);document.documentElement.style.setProperty('--fs',fs+'rem');P.set('fs2',fs)};
-$('lg').onclick=()=>{fs=Math.min(2.4,fs+.07);document.documentElement.style.setProperty('--fs',fs+'rem');P.set('fs2',fs)};
-$('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark';P.set('theme',r.dataset.theme)};
+$('sm').onclick=()=>{fs=Math.max(.8,fs-.07);document.documentElement.style.setProperty('--fs',fs+'rem');PREF.set('fs2',fs)};
+$('lg').onclick=()=>{fs=Math.min(2.4,fs+.07);document.documentElement.style.setProperty('--fs',fs+'rem');PREF.set('fs2',fs)};
+$('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark';PREF.set('theme',r.dataset.theme)};
 function index(){if(idx[T])return idx[T];const r=[];A.forEach((x,i)=>x[2].forEach(vg=>vg.forEach(m=>r.push([i,m,gsC(m[T])]))));return idx[T]=r}
 let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(search,250)};
 function search(){
@@ -324,7 +324,7 @@ const mo=new MutationObserver(()=>{
   if(hd){const f=hd.cloneNode(true);f.classList.add('ft');out.appendChild(f);
     const h2=hd.querySelector('h2'),sm=h2.querySelector('small'),t=[h2.firstChild.textContent,sm&&sm.textContent].filter(Boolean).join(' · ').replace(/\s+/g,' ').trim();
     document.title=t+' · श्रुतिधारा';
-    if(/^#[\w-]+$/.test(location.hash))P.set('last',JSON.stringify({h:location.hash,t}))}
+    if(/^#[\w-]+$/.test(location.hash))PREF.set('last',JSON.stringify({h:location.hash,t}))}
   else if(document.body.classList.contains('home'))document.title='श्रुतिधारा';
   mo.takeRecords()});
 mo.observe(out,{childList:true});
@@ -513,7 +513,7 @@ const SKL=[];A.forEach(x=>x[2].forEach(vg=>vg.forEach(m=>{const l=SKL[SKL.length
 $('vm').innerHTML=[...new Set(SKL.map(p=>p[0]))].map(m=>`<option value="${m}">मण्डल ${m}</option>`).join('');
 const fillV=m=>{$('vs').innerHTML=SKL.filter(p=>p[0]==m).map(p=>`<option value="${p[1]}">सूक्त ${p[1]}</option>`).join('')};
 function mvMap(){if(MVM)return MVM;MVM={};A.forEach((x,ai)=>x[2].forEach((vg,vi)=>vg.forEach((m,k)=>{MVM[m[0]+'.'+m[1]+'.'+m[2]]=[ai,vi,k,vg,m]})));return MVM}
-(P.get('mvh')||'').split('').forEach(k=>out.classList.add('hide-'+k));
+(PREF.get('mvh')||'').split('').forEach(k=>out.classList.add('hide-'+k));
 const MVL=[['s','संहिता'],['p','पदपाठः'],['k','क्रमपाठः'],['b','भाष्यम्']];
 function mvKr(ent,n,shown){
   const [ai,vi,k,vg]=ent,raw=KRD[VOFF[ai]+vi];
@@ -530,7 +530,7 @@ function showMv(i,push,focus){
   document.body.classList.remove('pr','mv','gs','sb','home','say','ab','up','aa','sv','tt','av','ky','md','pp','um');document.body.classList.add('mv');
   $('vm').value=m;fillV(m);$('vs').value=s;
   let h=`<div class="hd"><button ${i<1?'disabled':''} data-vg="${i-1}">← पूर्वम्</button><h2>मन्त्रदर्शनम्<small>मण्डल ${m} · सूक्त ${s}</small></h2><button ${i>=SKL.length-1?'disabled':''} data-vg="${i+1}">अग्रिमम् →</button></div>`;
-  const hid=(P.get('mvh')||'');
+  const hid=(PREF.get('mvh')||'');
   h+=`<div class="mvt">`+MVL.map(([k,n])=>`<label><input type="checkbox" data-ly="${k}" ${hid.includes(k)?'':'checked'}> ${n}</label>`).join('')+`</div>`;
   if(e[0])h+=`<div class="varga ly-b"><div class="lb">सूक्तोपोद्घातः · संहिताभाष्यम्</div><div class="bh">${para(e[0])}</div></div>`;
   const ns=SUKM2(m,s),shown=new Set();
@@ -560,7 +560,7 @@ $('vm').onchange=()=>openMv(+$('vm').value,SKL.find(p=>p[0]==$('vm').value)[1],t
 $('vs').onchange=()=>openMv(+$('vm').value,+$('vs').value,true);
 out.addEventListener('change',e=>{const c=e.target.closest('[data-ly]');if(!c)return;
   out.classList.toggle('hide-'+c.dataset.ly,!c.checked);
-  P.set('mvh',MVL.map(x=>x[0]).filter(k=>out.classList.contains('hide-'+k)).join(''))});
+  PREF.set('mvh',MVL.map(x=>x[0]).filter(k=>out.classList.contains('hide-'+k)).join(''))});
 
 /* ---- Samaveda (Kauthuma Samhita, accented, VijayaDV font) ---- */
 const SVD=JSON.parse($('svj').textContent);
