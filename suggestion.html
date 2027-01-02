@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>परिचय और सुझाव — श्रुतिधारा</title>
+<title>About and suggestions — Shruti Dhara</title>
 <style>
 :root{--bg:#fdf8ee;--fg:#2b1d12;--card:#fff;--line:#d9c7a5;--accent:#9a3b12}
 @media (prefers-color-scheme:dark){:root{--bg:#17120d;--fg:#f1e7d6;--card:#221b14;--line:#4a3c2a;--accent:#e8925f;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 "Noto Serif Devanagari",serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 "Noto Serif",serif}
 main{max-width:34rem;margin:auto;padding:1.25rem}
 a{color:var(--accent)}
 label{display:block;margin-top:1rem}
@@ -18,35 +18,33 @@ button{margin-top:1.25rem;background:var(--accent);color:var(--bg);cursor:pointe
 </head>
 <body>
 <main>
-<a href="index.html">← मुख्य पृष्ठ</a>
-<h1>परिचय</h1>
-<p>श्रुतिधारा वैदिक ग्रन्थों को पढ़ने की वेबसाइट है। यहाँ ऋग्वेद, तैत्तिरीय शाखा के ग्रन्थ और शतपथ ब्राह्मण पढ़े जा सकते हैं।</p>
-<section lang="en">
+<a href="index.html">← Home</a>
+<h1>About</h1>
+<p>Shruti Dhara is a website for reading Vedic texts. It presents texts of the four Vedas and the Upanishads.</p>
 <h2>About the texts</h2>
-<p>श्रुतिधारा is a non-commercial reader. The texts presented here were not originally typed or edited by us; they have been copied from online sources and arranged for convenient reading and search.</p>
+<p>Shruti Dhara is a non-commercial reader. The texts presented here were not originally typed or edited by us; they have been copied from online sources and arranged for convenient reading and search.</p>
 <p>The Vedas are a shared heritage and no one’s personal property. We claim no ownership over them. Credit for digitising and proofreading belongs to those who did that work, and any rights in particular editions, commentaries or digital files remain with their respective holders.</p>
 <p>Errors may be present, so please verify against an authoritative printed edition or your guru-paramparā. To report an error or raise a concern about any material, please contact us at <a href="mailto:site.shrutidhara@gmail.com">site.shrutidhara@gmail.com</a>.</p>
-</section>
-<h2>आपका सुझाव</h2>
-<p>पाठ की अशुद्धि, नए ग्रन्थ या वेबसाइट के बारे में अपना सुझाव लिखें।</p>
+<h2>Your suggestions</h2>
+<p>Tell us about errors in a text, new texts to add, or improvements to the website.</p>
 <form id="f">
-<label for="t">विषय</label>
-<select id="t" name="विषय">
-<option>पाठ में अशुद्धि</option>
-<option>नया ग्रन्थ जोड़ें</option>
-<option>वेबसाइट में सुधार</option>
-<option>अन्य</option>
+<label for="t">Subject</label>
+<select id="t" name="Subject">
+<option>Error in a text</option>
+<option>Add a new text</option>
+<option>Website improvement</option>
+<option>Other</option>
 </select>
-<label for="p">ग्रन्थ और स्थान (वैकल्पिक)</label>
-<input id="p" name="स्थान" placeholder="जैसे: ऋग्वेद 1.1.1">
-<label for="m">सुझाव</label>
-<textarea id="m" name="सुझाव" rows="6" required></textarea>
-<label for="n">नाम (वैकल्पिक)</label>
-<input id="n" name="नाम">
-<button>ईमेल से भेजें</button>
+<label for="p">Text and location (optional)</label>
+<input id="p" name="Location" placeholder="e.g. Rigveda 1.1.1">
+<label for="m">Suggestion</label>
+<textarea id="m" name="Suggestion" rows="6" required></textarea>
+<label for="n">Name (optional)</label>
+<input id="n" name="Name">
+<button>Send by email</button>
 </form>
 <p id="s" role="status"></p>
-<p>ईमेल ऐप न खुले तो अपना सुझाव site.shrutidhara@gmail.com पर भेजें।</p>
+<p>If your email app does not open, send your suggestion to site.shrutidhara@gmail.com.</p>
 </main>
 <script>
 const TO='site.shrutidhara@gmail.com';
@@ -54,8 +52,8 @@ const f=document.getElementById('f'),s=document.getElementById('s');
 f.addEventListener('submit',e=>{
   e.preventDefault();
   const body=[...new FormData(f)].map(([k,v])=>k+': '+v).join('\n');
-  location.href='mailto:'+TO+'?subject='+encodeURIComponent('श्रुतिधारा सुझाव')+'&body='+encodeURIComponent(body);
-  s.textContent='आपका ईमेल ऐप खुलेगा। वहाँ “भेजें” दबाएँ।';
+  location.href='mailto:'+TO+'?subject='+encodeURIComponent('Shruti Dhara suggestion')+'&body='+encodeURIComponent(body);
+  s.textContent='Your email app will open. Press “Send” there.';
 });
 </script>
 </body>
