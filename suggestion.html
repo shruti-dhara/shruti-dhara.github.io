@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>परिचय और सुझाव — श्रुतिधारा</title>
+<style>
+:root{--bg:#fdf8ee;--fg:#2b1d12;--card:#fff;--line:#d9c7a5;--accent:#9a3b12}
+@media (prefers-color-scheme:dark){:root{--bg:#17120d;--fg:#f1e7d6;--card:#221b14;--line:#4a3c2a;--accent:#e8925f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 "Noto Serif Devanagari",serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+a{color:var(--accent)}
+label{display:block;margin-top:1rem}
+input,select,textarea,button{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}
+button{margin-top:1.25rem;background:var(--accent);color:var(--bg);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← मुख्य पृष्ठ</a>
+<h1>परिचय</h1>
+<p>श्रुतिधारा वैदिक ग्रन्थों को पढ़ने की वेबसाइट है। यहाँ ऋग्वेद, तैत्तिरीय शाखा के ग्रन्थ और शतपथ ब्राह्मण पढ़े जा सकते हैं।</p>
+<h2>आपका सुझाव</h2>
+<p>पाठ की अशुद्धि, नए ग्रन्थ या वेबसाइट के बारे में अपना सुझाव लिखें।</p>
+<form id="f">
+<label for="t">विषय</label>
+<select id="t" name="विषय">
+<option>पाठ में अशुद्धि</option>
+<option>नया ग्रन्थ जोड़ें</option>
+<option>वेबसाइट में सुधार</option>
+<option>अन्य</option>
+</select>
+<label for="p">ग्रन्थ और स्थान (वैकल्पिक)</label>
+<input id="p" name="स्थान" placeholder="जैसे: ऋग्वेद 1.1.1">
+<label for="m">सुझाव</label>
+<textarea id="m" name="सुझाव" rows="6" required></textarea>
+<label for="n">नाम (वैकल्पिक)</label>
+<input id="n" name="नाम">
+<button>ईमेल से भेजें</button>
+</form>
+<p id="s" role="status"></p>
+<p>ईमेल ऐप न खुले तो अपना सुझाव site.shrutidhara@gmail.com पर भेजें।</p>
+</main>
+<script>
+const TO='site.shrutidhara@gmail.com';
+const f=document.getElementById('f'),s=document.getElementById('s');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const body=[...new FormData(f)].map(([k,v])=>k+': '+v).join('\n');
+  location.href='mailto:'+TO+'?subject='+encodeURIComponent('श्रुतिधारा सुझाव')+'&body='+encodeURIComponent(body);
+  s.textContent='आपका ईमेल ऐप खुलेगा। वहाँ “भेजें” दबाएँ।';
+});
+</script>
+</body>
+</html>
