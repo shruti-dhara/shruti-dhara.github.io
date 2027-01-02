@@ -1,0 +1,7 @@
+
+.vvt{display:flex;gap:4px;justify-content:flex-end}.vvt button{min-height:0;min-width:0;height:28px;line-height:1;font-size:12px;padding:2px 8px;opacity:.65;background:none;border:1px solid currentColor;border-radius:10px;color:inherit}
+.vvhit{outline:2px solid #a4471c;outline-offset:4px}
+#vvb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;padding:8px 14px;border-radius:20px;border:1px solid #a4471c;background:#a4471c;color:#fff}
+#vvp{position:fixed;z-index:41;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;max-height:65vh;overflow:auto;background:#fff;color:#222;border:1px solid #a4471c;border-radius:12px;padding:12px}
+#vvp input,#vvp select,#vvp button{font-size:16px;padding:6px;margin:2px}#vvp li{margin:8px 0}#vvp a{color:#a4471c}
+#out{padding-bottom:70px}#vvm{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:42;background:#222;color:#fff;padding:6px 14px;border-radius:8px}

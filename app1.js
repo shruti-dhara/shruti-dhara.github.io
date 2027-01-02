@@ -1,0 +1,1 @@
+(function(){function f(){var m=/^(#[\w-]+?)--(\d+)$/.exec(location.hash);if(m){window.vvGo=+m[2];history.replaceState(null,'',m[1])}}f();addEventListener('popstate',f);addEventListener('hashchange',f)})()
