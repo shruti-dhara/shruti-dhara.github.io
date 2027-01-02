@@ -17,7 +17,6 @@ main{max-width:820px;margin:auto;padding:16px;font-size:1.2rem;line-height:2}
 h2{color:var(--accent);text-align:center;font-size:1.2em;border-bottom:1px solid var(--line)}
 nav{display:flex;justify-content:space-between;margin:24px 0}
 footer{text-align:center;font-size:.85rem;padding:16px}
-footer a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -30,7 +29,7 @@ footer a{color:var(--accent)}
 <div id="out" aria-live="polite">आनीयते…</div>
 <nav><button id="pv">← पूर्वम्</button><button id="nx">अग्रिमम् →</button></nav>
 </main>
-<footer>Text source: <a href="https://www.sanskritworld.in/media/book_5715b93420572.txt">sanskritworld.in</a></footer>
+<footer id="note"></footer>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},out=$('out'),list=[],at=0;
@@ -48,19 +47,27 @@ if(!map[id]){map[id]={k:k,a:a,b:b,p:[]};list.push(map[id])}
 map[id].p.push(buf.join(' '));buf=[]});
 if(buf.length&&list.length)list[list.length-1].p.push(buf.join(' '));
 list.sort(function(x,y){return x.k-y.k||x.a-y.a||x.b-y.b})}
+function mula(t,only){var k=0,x=null,p=null,map={};
+t.split(/\r?\n/).forEach(function(line){var s=line.replace(/^\uFEFF/,'').trim(),m;
+if((m=s.match(/^काण्ड\s+(\d+)/))){k=+m[1];x=null;return}
+if((m=s.match(/^(\d+)\/(\d+)/))){var id=k+'.'+ +m[2];x=map[id];if(!x&&(!only||only===k)){x=map[id]={k:k,a:+m[2],b:0,p:[],m:1};list.push(x)}p=null;return}
+if(!x||!s)return;if(/^पाठः/.test(s)){p=x.p.push('')-1;return}if(p!==null)x.p[p]+=(x.p[p]?' ':'')+s});
+list.sort(function(x,y){return x.k-y.k||x.a-y.a||x.b-y.b})}
+function label(x){return x.m?dev(x.a):dev(x.a+'.'+x.b)}
+function get(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()})}
 function show(i){
 at=Math.max(0,Math.min(list.length-1,i));var x=list[at];
 if(+$('k').value!==x.k){$('k').value=x.k;fill(x.k)}
 $('b').value=at;
 out.textContent='';
-var h=document.createElement('h2');h.textContent=dev(x.k+'.'+x.a+'.'+x.b);out.appendChild(h);
+var h=document.createElement('h2');h.textContent=dev(x.k)+'.'+label(x);out.appendChild(h);
 x.p.forEach(function(s){var p=document.createElement('p');p.textContent=s;out.appendChild(p)});
 $('pv').disabled=at===0;$('nx').disabled=at===list.length-1;
 try{localStorage.setItem('sb-at',x.k+'.'+x.a+'.'+x.b)}catch(e){}
 scrollTo(0,0)}
-function fill(k){$('b').length=0;list.forEach(function(x,i){if(x.k===k)$('b').add(new Option('ब्राह्मणम् '+dev(x.a+'.'+x.b),i))})}
-fetch('shatapatha.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
-parse(t);if(!list.length)throw 0;
+function fill(k){$('b').length=0;list.forEach(function(x,i){if(x.k===k)$('b').add(new Option((x.m?'अध्यायः ':'ब्राह्मणम् ')+label(x),i))})}
+var M='shatapatha_brahmana_madhyandina_mula.txt';
+get('shatapatha.txt').then(function(t){parse(t);return get(M).then(function(u){mula(u,12)},function(){})},function(){return get(M).then(function(u){mula(u,0);$('note').textContent='Accented text, partial: many passages are not yet included.'})}).then(function(){if(!list.length)throw 0;
 var seen={};list.forEach(function(x){if(!seen[x.k]){seen[x.k]=1;$('k').add(new Option('काण्डम् '+dev(x.k),x.k))}});
 var saved=null;try{saved=localStorage.getItem('sb-at')}catch(e){}
 var i=0;list.forEach(function(x,n){if(x.k+'.'+x.a+'.'+x.b===saved)i=n});
@@ -68,7 +75,7 @@ $('k').value=list[i].k;fill(list[i].k);show(i);
 $('k').onchange=function(){var k=+this.value;fill(k);show(+$('b').value)};
 $('b').onchange=function(){show(+this.value)};
 $('pv').onclick=function(){show(at-1)};$('nx').onclick=function(){show(at+1)};
-}).catch(function(){out.textContent='The text file shatapatha.txt has not been added yet, or could not be loaded.'});
+}).catch(function(){out.textContent='The text could not be loaded.'});
 })();
 </script>
 </body>
