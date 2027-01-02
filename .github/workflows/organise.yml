@@ -1,0 +1,65 @@
+name: Organise data files
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/organise.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  organise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move files and update paths
+        run: |
+          cat > /tmp/o.py <<'EOF'
+          import glob, os, re, subprocess, sys
+          PFN = r"""function P(n){var r='rigveda/',y='yajurveda/',t=y+'taittiriya/',m={rdc:r+'other',pr:r+'pratishakhya',ab:r+'brahmana',aa:r+'aranyaka',sb:r+'bhashya',up:r+'bhashya',svj:'samaveda/samhita',kvj:y+'shukla/kanva',mdj:y+'shukla/madhyandina',avj:'atharvaveda/shaunaka',ppj:'atharvaveda/paippalada',umz:'upanishad',tt_br:t+'brahmana',tt_ar:t+'aranyaka'},d=m[n];
+          if(!d){if(/^data\d*$/.test(n))d=r+'samhita';else if(/^rv\d+$/.test(n))d=r+'pada';else if(/^kr\d*$/.test(n))d=r+'krama';else if(/^say\d*$/.test(n))d=r+'bhashya';else if(/^tt_sam\d*$/.test(n))d=t+'samhita';else if(/^tt_pada\d*$/.test(n))d=t+'pada';else if(/^tt_krama\d*$/.test(n))d=t+'krama';else if(/^(tt_|ttz)/.test(n))d=t+'other';else return 'd-'+n+'.js'}
+          return 'data/'+d+'/d-'+n+'.js'}
+          """
+          files = sorted(glob.glob('d-*.js'))
+          if not files: sys.exit(0)
+          def read(f): return open(f, encoding='utf-8', newline='').read()
+          def write(f, s): open(f, 'w', encoding='utf-8', newline='').write(s)
+          def swap(s, old, new):
+              if old not in s: sys.exit('Pattern not found: ' + old)
+              return s.replace(old, new)
+          for f in glob.glob('*.js') + glob.glob('*.html'):
+              if f.startswith('d-') or f in ('loader.js', 'sw.js'): continue
+              if re.search(r"""['"]d-[a-z0-9_]*(['"]\s*\+|\.js)""", read(f)):
+                  sys.exit('Unexpected data path in ' + f)
+          s = read('loader.js')
+          for old, new in [("'d-tt_'+n+'.js'", "P('tt_'+n)"), ("'d-data.js'", "P('data')"), ("'d-data1.js'", "P('data1')"), ("'d-'+i+'.js'", "P(i)"), ("'d-'+n+'.js'", "P(n)")]:
+              s = swap(s, old, new)
+          write('loader.js', PFN + s)
+          s = read('sw.js')
+          for old, new in [("'d-'+n+'.js'", "P(n)"), ("'d-'+p+i+'.js'", "P(p+i)"), ("'d-tt_'+p+k+'.js'", "P('tt_'+p+k)"), ("'sd-2'", "'sd-3'"), ("'manifest.json'", "'manifest.json','base.css','extra.css','app1.js','app2.js','app3.js','app4.js','suggestion.html'")]:
+              s = swap(s, old, new)
+          write('sw.js', PFN + s)
+          names = [f[2:-3] for f in files]
+          js = PFN + 'console.log(' + repr(names) + '.map(P).join("\\n"))'
+          paths = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout.split()
+          left = [f for f, p in zip(files, paths) if f == p]
+          if left: sys.exit('No folder for: ' + ', '.join(left))
+          for f, p in zip(files, paths):
+              os.makedirs(os.path.dirname(p), exist_ok=True)
+              subprocess.run(['git', 'mv', f, p], check=True)
+          print(len(files), 'files moved')
+          EOF
+          python3 /tmp/o.py
+          node --check loader.js
+          node --check sw.js
+      - name: Commit and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add loader.js sw.js
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Sort data files into folders"
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds
